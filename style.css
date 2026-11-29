@@ -1,14 +1,29 @@
+html, body {
+  height: 100%;
+}
+
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
   background-color: #f8f9fa;
+}
+
+.container-fluid.px-2 {
+  flex: 1;
+}
+
+footer {
+  margin-top: auto;
 }
 
 /* Otimização da Tabela para Celular */
 .tabela-compacta th, 
 .tabela-compacta td {
-  padding: 6px 4px !important;
-  font-size: 0.82rem;
-  white-space: nowrap;
+  padding: 6px 3px !important;
+  font-size: 0.8rem;
+  white-space: nowrap; /* Impede a quebra desordenada de texto */
 }
 
 .item-badge {
@@ -18,8 +33,8 @@ body {
   margin: 1px;
   cursor: pointer;
   transition: transform 0.1s ease;
-  font-size: 0.75rem;
-  padding: 3px 6px;
+  font-size: 0.72rem;
+  padding: 2px 5px;
 }
 
 .item-badge:hover {
@@ -28,9 +43,9 @@ body {
 
 .status-badge {
   font-weight: 600;
-  padding: 3px 6px;
+  padding: 2px 5px;
   border-radius: 4px;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
 }
 
 .status-verde {
@@ -65,14 +80,16 @@ body {
   background-color: #dc3545 !important;
 }
 
-/* Ajustes de Tela Pequena */
+/* Ajustes finos para telas menores que 576px */
 @media (max-width: 576px) {
   .tabela-compacta th, 
   .tabela-compacta td {
-    font-size: 0.75rem;
+    font-size: 0.72rem;
+    padding: 4px 2px !important;
   }
 
-  .badge {
-    font-size: 0.7rem !important;
+  .btn-sm {
+    padding: 2px 6px;
+    font-size: 0.72rem;
   }
 }
