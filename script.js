@@ -25,11 +25,28 @@ const categoriasMap = {
 
 document.addEventListener('DOMContentLoaded', () => {
   const elAno = document.getElementById('select-ano');
-  if (elAno) anoAtual = elAno.value;
+  
+  // 1. Obtém o ano e o mês atual real do sistema/navegador
+  const hoje = new Date();
+  anoAtual = hoje.getFullYear().toString();
+  const mesAtualStr = (hoje.getMonth() + 1).toString().padStart(2, '0');
+
+  if (elAno) {
+    elAno.value = anoAtual;
+  }
+
+  // 2. Define o mês atual no <select> de detalhe mensal
+  const elMesSel = document.getElementById('select-mes-detalhe');
+  if (elMesSel) {
+    elMesSel.value = mesAtualStr;
+  }
+
   modalBs = new bootstrap.Modal(document.getElementById('modalLancamento'));
 
   atualizarCategoriasModal();
-  carregarDados();
+  
+  // 3. Abre a aplicação diretamente na aba MENSAL
+  alternarTela('mensal');
 });
 
 function carregarDados() {
@@ -165,7 +182,10 @@ function renderizarVisaoAnual() {
 // ----------------------------------------------------
 function renderizarTabelaMensal() {
   const tbody = document.getElementById('tabela-mensal-corpo');
-  const mesSel = document.getElementById('select-mes-detalhe')?.value || '01';
+  const hoje = new Date();
+  const mesAtualPadrao = (hoje.getMonth() + 1).toString().padStart(2, '0');
+  const mesSel = document.getElementById('select-mes-detalhe')?.value || mesAtualPadrao;
+  
   if (!tbody) return;
 
   tbody.innerHTML = '';
@@ -265,7 +285,6 @@ function verDetalheMes(numMes) {
 function abrirModalForm(dataPadrao = null) {
   document.getElementById('edit-id').value = '';
   document.getElementById('btn-modal-excluir').classList.add('d-none');
-  // Título sem '+' duplicado
   document.getElementById('modalLancamentoTitulo').innerHTML = '<i class="fa-solid fa-plus-circle me-2 text-primary"></i>Novo Lançamento';
   document.getElementById('modal-descricao').value = '';
   document.getElementById('modal-valor').value = '';
@@ -276,7 +295,9 @@ function abrirModalForm(dataPadrao = null) {
   if (dataPadrao) {
     document.getElementById('modal-data').value = dataPadrao;
   } else {
-    const mesSel = document.getElementById('select-mes-detalhe')?.value || '01';
+    const hoje = new Date();
+    const mesAtualPadrao = (hoje.getMonth() + 1).toString().padStart(2, '0');
+    const mesSel = document.getElementById('select-mes-detalhe')?.value || mesAtualPadrao;
     document.getElementById('modal-data').value = `${anoAtual}-${mesSel}-01`;
   }
 
@@ -354,7 +375,6 @@ function excluirLancamentoModal() {
   const editId = document.getElementById('edit-id').value;
   if (!editId) return;
 
-  // Mensagem exata solicitada
   if (confirm('Tem certeza que deseja excluir ?')) {
     todosLancamentos = todosLancamentos.filter(l => l.id != editId);
     salvarLocalStorage();
