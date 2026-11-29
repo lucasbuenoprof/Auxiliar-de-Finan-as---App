@@ -1,0 +1,56 @@
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background-color: #f8f9fa;
+}
+
+.item-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 2px;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+  font-size: 0.85rem;
+}
+
+.item-badge:hover {
+  transform: scale(1.05);
+}
+
+.status-badge {
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+
+.status-verde {
+  background-color: #d1e7dd;
+  color: #0f5132;
+}
+
+.status-amarelo {
+  background-color: #fff3cd;
+  color: #664d03;
+}
+
+.status-vermelho {
+  background-color: #f8d7da;
+  color: #842029;
+}
+
+.transition-card {
+  transition: all 0.3s ease-in-out;
+}
+
+.saude-bg-verde {
+  background-color: #198754 !important;
+}
+
+.saude-bg-amarelo {
+  background-color: #ffc107 !important;
+  color: #212529 !important;
+}
+
+.saude-bg-vermelho {
+  background-color: #dc3545 !important;
+}
