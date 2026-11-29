@@ -16,63 +16,66 @@
 <body class="bg-light">
 
   <!-- Header / Navegação -->
-  <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm mb-4">
-    <div class="container-fluid px-4">
-      <a class="navbar-brand fw-bold" href="#"><i class="fa-solid fa-wallet text-success me-2"></i>Auxiliar de Finanças</a>
-      <div class="d-flex gap-2">
-        <button class="btn btn-outline-light active" id="btn-nav-anual" onclick="alternarTela('anual')">
-          <i class="fa-solid fa-calendar text-warning me-1"></i> Visão Anual
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm mb-3">
+    <div class="container-fluid px-3 px-md-4">
+      <a class="navbar-brand fw-bold fs-6 fs-md-5" href="#"><i class="fa-solid fa-wallet text-success me-2"></i>Auxiliar de Finanças</a>
+      <div class="d-flex gap-1 gap-md-2 mt-2 mt-lg-0">
+        <button class="btn btn-sm btn-outline-light active" id="btn-nav-anual" onclick="alternarTela('anual')">
+          <i class="fa-solid fa-calendar text-warning me-1"></i> Anual
         </button>
-        <button class="btn btn-outline-light" id="btn-nav-mensal" onclick="alternarTela('mensal')">
-          <i class="fa-solid fa-table-cells me-1"></i> Detalhe do Mês
+        <button class="btn btn-sm btn-outline-light" id="btn-nav-mensal" onclick="alternarTela('mensal')">
+          <i class="fa-solid fa-table-cells me-1"></i> Mês
         </button>
-        <button class="btn btn-outline-light" id="btn-nav-dashboard" onclick="alternarTela('dashboard')">
-          <i class="fa-solid fa-chart-line me-1"></i> Dashboard & Insights
+        <button class="btn btn-sm btn-outline-light" id="btn-nav-dashboard" onclick="alternarTela('dashboard')">
+          <i class="fa-solid fa-chart-line me-1"></i> Dashboard
         </button>
       </div>
     </div>
   </nav>
 
-  <div class="container-fluid px-4">
+  <div class="container-fluid px-2 px-md-4">
 
     <!-- Controladores de Ano e Resumo Global -->
-    <div class="row mb-4 align-items-center bg-white p-3 rounded shadow-sm mx-0 g-3">
-      <div class="col-md-3 d-flex align-items-center gap-2">
-        <label for="select-ano" class="form-label mb-0 fw-bold text-nowrap">Ano de Exercício:</label>
-        <select id="select-ano" class="form-select fw-bold" onchange="carregarDados()">
+    <div class="row mb-3 align-items-center bg-white p-2 p-md-3 rounded shadow-sm mx-0 g-2">
+      <div class="col-12 col-md-3 d-flex align-items-center gap-2">
+        <label for="select-ano" class="form-label mb-0 fw-bold text-nowrap small">Ano:</label>
+        <select id="select-ano" class="form-select form-select-sm fw-bold" onchange="carregarDados()">
           <option value="2026" selected>2026</option>
           <option value="2027">2027</option>
         </select>
       </div>
-      <div class="col-md-9 text-end">
-        <span class="badge bg-success-subtle text-success border border-success p-2 me-2 fs-6" id="resumo-ano-entradas">Entradas no Ano: R$ 0,00</span>
-        <span class="badge bg-danger-subtle text-danger border border-danger p-2 me-2 fs-6" id="resumo-ano-saidas">Saídas no Ano: R$ 0,00</span>
-        <span class="badge bg-primary p-2 fs-6" id="resumo-ano-saldo">Saldo Acumulado no Ano: R$ 0,00</span>
+      <div class="col-12 col-md-9 text-start text-md-end d-flex flex-wrap gap-1 justify-content-md-end">
+        <span class="badge bg-success-subtle text-success border border-success p-2 small" id="resumo-ano-entradas">Entradas: R$ 0,00</span>
+        <span class="badge bg-danger-subtle text-danger border border-danger p-2 small" id="resumo-ano-saidas">Saídas: R$ 0,00</span>
+        <span class="badge bg-primary p-2 small" id="resumo-ano-saldo">Saldo Geral: R$ 0,00</span>
       </div>
     </div>
 
-    <!-- TELA 1: VISÃO ANUAL (JANEIRO A DEZEMBRO) -->
+    <!-- TELA 1: VISÃO ANUAL -->
     <div id="tela-anual">
       <div class="card shadow-sm border-0 mb-4">
-        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <span class="fw-bold fs-5 text-dark"><i class="fa-solid fa-chart-column text-primary me-2"></i>Evolução Contínua dos 12 Meses</span>
-          <div class="d-flex gap-2">
+        <div class="card-header bg-white py-2 py-md-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <span class="fw-bold fs-6 text-dark"><i class="fa-solid fa-chart-column text-primary me-1 me-md-2"></i>Evolução dos 12 Meses</span>
+          <div class="d-flex gap-1 gap-md-2">
             <button class="btn btn-sm btn-primary fw-bold" onclick="abrirModalForm()">
-              <i class="fa-solid fa-plus me-1"></i> Novo Lançamento
+              <i class="fa-solid fa-plus me-1"></i> Novo
+            </button>
+            <button class="btn btn-sm btn-warning fw-bold text-dark" onclick="replicarRecorrentesNoAno()">
+              <i class="fa-solid fa-arrows-rotate me-1"></i> Replicar
             </button>
           </div>
         </div>
         <div class="card-body p-0">
           <div class="table-responsive">
-            <table class="table table-hover table-bordered align-middle mb-0 text-center">
+            <table class="table table-hover table-bordered align-middle mb-0 text-center tabela-compacta">
               <thead class="table-dark">
                 <tr>
-                  <th style="width: 130px;">Mês</th>
-                  <th>Entradas (R$)</th>
-                  <th>Saídas (R$)</th>
-                  <th>Saldo Acumulado Anual</th>
-                  <th style="width: 120px;">Saúde</th>
-                  <th style="width: 140px;">Ação</th>
+                  <th>Mês</th>
+                  <th>Entradas</th>
+                  <th>Saídas</th>
+                  <th>Saldo Geral</th>
+                  <th>Saúde</th>
+                  <th>Ação</th>
                 </tr>
               </thead>
               <tbody id="tabela-anual-corpo">
@@ -84,12 +87,12 @@
       </div>
     </div>
 
-    <!-- TELA 2: DETALHAMENTO DO MÊS SELECIONADO -->
+    <!-- TELA 2: DETALHAMENTO DO MÊS -->
     <div id="tela-mensal" class="d-none">
       <div class="card shadow-sm border-0 mb-4">
-        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <div class="d-flex align-items-center gap-3">
-            <span class="fw-bold fs-5 text-dark"><i class="fa-solid fa-calendar-day text-primary me-2"></i>Lançamentos Diários</span>
+        <div class="card-header bg-white py-2 py-md-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div class="d-flex align-items-center gap-2">
+            <span class="fw-bold fs-6 text-dark"><i class="fa-solid fa-calendar-day text-primary me-1"></i>Diário:</span>
             <select id="select-mes-detalhe" class="form-select form-select-sm fw-bold w-auto" onchange="renderizarTabelaMensal()">
               <option value="01">Janeiro</option>
               <option value="02">Fevereiro</option>
@@ -106,20 +109,20 @@
             </select>
           </div>
           <button class="btn btn-sm btn-primary fw-bold" onclick="abrirModalForm()">
-            <i class="fa-solid fa-plus me-1"></i> Adicionar neste Mês
+            <i class="fa-solid fa-plus me-1"></i> Add
           </button>
         </div>
         <div class="card-body p-0">
           <div class="table-responsive">
-            <table class="table table-hover table-bordered align-middle mb-0 text-center">
+            <table class="table table-hover table-bordered align-middle mb-0 text-center tabela-compacta">
               <thead class="table-secondary">
                 <tr>
-                  <th style="width: 70px;">Dia</th>
-                  <th>Lançamentos do Dia</th>
-                  <th style="width: 140px;">Total Entradas</th>
-                  <th style="width: 140px;">Total Saídas</th>
-                  <th style="width: 150px;">Saldo Acumulado</th>
-                  <th style="width: 80px;">Ações</th>
+                  <th style="width: 45px;">Dia</th>
+                  <th>Lançamentos</th>
+                  <th>Entradas</th>
+                  <th>Saídas</th>
+                  <th>Saldo</th>
+                  <th style="width: 45px;">+</th>
                 </tr>
               </thead>
               <tbody id="tabela-mensal-corpo">
@@ -133,61 +136,55 @@
 
     <!-- TELA 3: DASHBOARD & INSIGHTS DA SAÚDE FINANCEIRA -->
     <div id="tela-dashboard" class="d-none">
-      <div class="row g-4 mb-4">
+      <div class="row g-3 mb-3">
         <!-- Gráfico de Evolução Anual -->
         <div class="col-lg-8">
           <div class="card shadow-sm border-0 h-100">
-            <div class="card-header bg-white fw-bold py-3">
-              <i class="fa-solid fa-chart-line text-primary me-2"></i>Comportamento do Dinheiro ao Longo do Ano
+            <div class="card-header bg-white fw-bold py-2 py-md-3 small">
+              <i class="fa-solid fa-chart-line text-primary me-2"></i>Evolução Acumulada
             </div>
-            <div class="card-body">
-              <canvas id="graficoEvolucaoAnual" height="110"></canvas>
+            <div class="card-body p-2 p-md-3">
+              <canvas id="graficoEvolucaoAnual" height="130"></canvas>
             </div>
           </div>
         </div>
 
-        <!-- Painel de Diagnóstico do Ano -->
+        <!-- Painel de Diagnóstico -->
         <div class="col-lg-4">
           <div class="card shadow-sm border-0 h-100">
-            <div class="card-header bg-white fw-bold py-3">
-              <i class="fa-solid fa-heart-pulse text-danger me-2"></i>Saúde das Finanças Anuais
+            <div class="card-header bg-white fw-bold py-2 py-md-3 small">
+              <i class="fa-solid fa-heart-pulse text-danger me-2"></i>Saúde Anual
             </div>
-            <div class="card-body">
+            <div class="card-body p-2 p-md-3">
               <div id="card-status-saude-anual" class="p-3 rounded mb-3 text-white transition-card text-center">
-                <h5 class="fw-bold mb-1" id="status-titulo">Analisando Ano...</h5>
-                <p class="mb-0 small" id="status-desc">Adicione suas movimentações para gerar o diagnóstico.</p>
+                <h6 class="fw-bold mb-1" id="status-titulo">Analisando...</h6>
+                <p class="mb-0 small" id="status-desc">Cadastre movimentações.</p>
               </div>
 
-              <div id="painel-insights-anual">
-                <!-- Insights via JS -->
-              </div>
+              <div id="painel-insights-anual"></div>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="row g-4">
-        <!-- Gastos por Categoria no Ano -->
+      <div class="row g-3">
+        <!-- Gastos por Categoria -->
         <div class="col-lg-6">
           <div class="card shadow-sm border-0">
-            <div class="card-header bg-white fw-bold py-3">
-              <i class="fa-solid fa-chart-pie me-2 text-primary"></i>Maiores Gastos do Ano por Categoria
+            <div class="card-header bg-white fw-bold py-2 py-md-3 small">
+              <i class="fa-solid fa-chart-pie me-2 text-primary"></i>Gastos por Categoria
             </div>
-            <div class="card-body" id="container-categorias-anual">
-              <!-- Renderizado via JS -->
-            </div>
+            <div class="card-body p-2 p-md-3" id="container-categorias-anual"></div>
           </div>
         </div>
 
-        <!-- Guia de Economia & Reserva de Emergência -->
+        <!-- Guia de Economia -->
         <div class="col-lg-6">
           <div class="card shadow-sm border-0">
-            <div class="card-header bg-white fw-bold py-3">
-              <i class="fa-solid fa-piggy-bank text-warning me-2"></i>Plano para Reserva de Emergência
+            <div class="card-header bg-white fw-bold py-2 py-md-3 small">
+              <i class="fa-solid fa-piggy-bank text-warning me-2"></i>Reserva de Emergência
             </div>
-            <div class="card-body" id="container-reserva-anual">
-              <!-- Renderizado via JS -->
-            </div>
+            <div class="card-body p-2 p-md-3" id="container-reserva-anual"></div>
           </div>
         </div>
       </div>
@@ -197,58 +194,56 @@
 
   <!-- MODAL DE CADASTRO / EDIÇÃO -->
   <div class="modal fade" id="modalLancamento" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-dialog-centered modal-sm-custom">
       <div class="modal-content">
-        <div class="modal-header bg-dark text-white py-3">
-          <h5 class="modal-title fw-bold" id="modalLancamentoTitulo"><i class="fa-solid fa-pen-to-square me-2"></i>Lançamento</h5>
+        <div class="modal-header bg-dark text-white py-2 px-3">
+          <h6 class="modal-title fw-bold" id="modalLancamentoTitulo"><i class="fa-solid fa-pen-to-square me-2"></i>Lançamento</h6>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <form id="form-modal-lancamento" onsubmit="salvarModalLancamento(event)">
-          <div class="modal-body">
+          <div class="modal-body p-3">
             <input type="hidden" id="edit-id">
 
-            <div class="mb-3">
-              <label for="modal-data" class="form-label small fw-bold">Data / Dia</label>
-              <input type="date" class="form-control" id="modal-data" required>
+            <div class="mb-2">
+              <label for="modal-data" class="form-label small fw-bold mb-1">Data</label>
+              <input type="date" class="form-control form-control-sm" id="modal-data" required>
             </div>
 
-            <div class="mb-3">
-              <label for="modal-descricao" class="form-label small fw-bold">Descrição</label>
-              <input type="text" class="form-control" id="modal-descricao" placeholder="Ex: Salário, Mercado, Luz...">
+            <div class="mb-2">
+              <label for="modal-descricao" class="form-label small fw-bold mb-1">Descrição</label>
+              <input type="text" class="form-control form-control-sm" id="modal-descricao" placeholder="Ex: Salário, Mercado...">
             </div>
 
-            <div class="mb-3">
-              <label for="modal-valor" class="form-label small fw-bold">Valor (R$)</label>
-              <input type="number" step="0.01" class="form-control" id="modal-valor" placeholder="0,00" required>
+            <div class="mb-2">
+              <label for="modal-valor" class="form-label small fw-bold mb-1">Valor (R$)</label>
+              <input type="number" step="0.01" class="form-control form-control-sm" id="modal-valor" placeholder="0,00" required>
             </div>
 
-            <div class="row">
-              <div class="col-6 mb-3">
-                <label for="modal-tipo" class="form-label small fw-bold">Tipo</label>
-                <select class="form-select" id="modal-tipo" onchange="atualizarCategoriasModal()" required>
+            <div class="row g-2 mb-2">
+              <div class="col-6">
+                <label for="modal-tipo" class="form-label small fw-bold mb-1">Tipo</label>
+                <select class="form-select form-select-sm" id="modal-tipo" onchange="atualizarCategoriasModal()" required>
                   <option value="entrada">Entrada</option>
                   <option value="saida">Saída</option>
                 </select>
               </div>
-              <div class="col-6 mb-3">
-                <label for="modal-categoria" class="form-label small fw-bold">Categoria</label>
-                <select class="form-select" id="modal-categoria" required>
-                  <!-- Opções JS -->
-                </select>
+              <div class="col-6">
+                <label for="modal-categoria" class="form-label small fw-bold mb-1">Categoria</label>
+                <select class="form-select form-select-sm" id="modal-categoria" required></select>
               </div>
             </div>
 
-            <div class="mb-3">
-              <label for="modal-recorrente" class="form-label small fw-bold">É Recorrente?</label>
-              <select class="form-select" id="modal-recorrente" required>
+            <div class="mb-2">
+              <label for="modal-recorrente" class="form-label small fw-bold mb-1">Recorrente?</label>
+              <select class="form-select form-select-sm" id="modal-recorrente" required>
                 <option value="nao">Não (Pontual)</option>
                 <option value="sim">Sim (Repete todo mês)</option>
               </select>
             </div>
           </div>
-          <div class="modal-footer bg-light d-flex justify-content-between">
+          <div class="modal-footer bg-light py-2 px-3 d-flex justify-content-between">
             <button type="button" class="btn btn-outline-danger btn-sm d-none" id="btn-modal-excluir" onclick="excluirLancamentoModal()">
-              <i class="fa-solid fa-trash me-1"></i> Excluir Lançamento
+              <i class="fa-solid fa-trash"></i> Excluir
             </button>
             <div class="ms-auto">
               <button type="button" class="btn btn-secondary btn-sm me-1" data-bs-dismiss="modal">Cancelar</button>
@@ -259,8 +254,9 @@
       </div>
     </div>
   </div>
+
   <!-- FOOTER -->
-  <footer class="bg-dark text-white text-center py-3 mt-5 border-top border-secondary">
+  <footer class="bg-dark text-white text-center py-2 mt-4 border-top border-secondary">
     <div class="container">
       <p class="mb-0 text-muted small">
         <span class="fw-bold text-light">LB_devSolutions ℠</span> - 2026
