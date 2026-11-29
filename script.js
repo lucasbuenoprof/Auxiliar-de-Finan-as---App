@@ -4,18 +4,18 @@ let graficoChartInstance = null;
 let modalBs = null;
 
 const mesesNomes = [
-  { num: '01', nome: 'Jan' },
-  { num: '02', nome: 'Fev' },
-  { num: '03', nome: 'Mar' },
-  { num: '04', nome: 'Abr' },
-  { num: '05', nome: 'Mai' },
-  { num: '06', nome: 'Jun' },
-  { num: '07', nome: 'Jul' },
-  { num: '08', nome: 'Ago' },
-  { num: '09', nome: 'Set' },
-  { num: '10', nome: 'Out' },
-  { num: '11', nome: 'Nov' },
-  { num: '12', nome: 'Dez' }
+  { num: '01', nome: 'Janeiro' },
+  { num: '02', nome: 'Fevereiro' },
+  { num: '03', nome: 'Março' },
+  { num: '04', nome: 'Abril' },
+  { num: '05', nome: 'Maio' },
+  { num: '06', nome: 'Junho' },
+  { num: '07', nome: 'Julho' },
+  { num: '08', nome: 'Agosto' },
+  { num: '09', nome: 'Setembro' },
+  { num: '10', nome: 'Outubro' },
+  { num: '11', nome: 'Novembro' },
+  { num: '12', nome: 'Dezembro' }
 ];
 
 const categoriasMap = {
@@ -54,7 +54,7 @@ function atualizarCategoriasModal() {
   });
 }
 
-// 1. VISÃO ANUAL (SEM COLUNA DE RESULTADO ISOLADO, APENAS 6 COLUNAS)
+// 1. VISÃO ANUAL (EXATAMENTE 6 COLUNAS)
 function renderizarVisaoAnual() {
   const tbody = document.getElementById('tabela-anual-corpo');
   if (!tbody) return;
@@ -64,7 +64,7 @@ function renderizarVisaoAnual() {
   let entradasAno = 0;
   let saidasAno = 0;
   
-  // Saldo contínuo acumulado
+  // Saldo contínuo acumulado de anos anteriores
   let saldoContinuoAcumulado = todosLancamentos
     .filter(l => l.data < `${anoAtual}-01-01`)
     .reduce((acc, item) => item.tipo === 'entrada' ? acc + item.valor : acc - item.valor, 0);
@@ -88,7 +88,7 @@ function renderizarVisaoAnual() {
     saidasAno += sMes;
 
     let statusClass = 'status-verde';
-    let statusTexto = 'Verde';
+    let statusTexto = 'Verde (Ok)';
 
     if (saldoContinuoAcumulado < 0) {
       statusClass = 'status-vermelho';
@@ -109,7 +109,7 @@ function renderizarVisaoAnual() {
       <td><span class="status-badge ${statusClass}">${statusTexto}</span></td>
       <td>
         <button class="btn btn-sm btn-outline-primary py-0 px-2 fw-bold" onclick="verDetalheMes('${m.num}')">
-          <i class="fa-solid fa-eye"></i>
+          <i class="fa-solid fa-eye me-1"></i> Detalhar
         </button>
       </td>
     `;
@@ -285,45 +285,6 @@ function excluirLancamentoModal() {
   }
 }
 
-// 4. REPLICAR RECORRENTES
-function replicarRecorrentesNoAno() {
-  const recorrentes = todosLancamentos.filter(l => l.recorrente === 'sim' && l.data.startsWith(anoAtual));
-
-  if (recorrentes.length === 0) {
-    alert('Nenhum lançamento marcado como "Recorrente: Sim" no ano selecionado.');
-    return;
-  }
-
-  let inseridos = 0;
-
-  recorrentes.forEach(item => {
-    const [ano, mesOriginal, dia] = item.data.split('-');
-
-    for (let m = 1; m <= 12; m++) {
-      const mesPad = m.toString().padStart(2, '0');
-      if (mesPad === mesOriginal) continue;
-
-      const novaData = `${ano}-${mesPad}-${dia}`;
-      const jaExiste = todosLancamentos.some(l => 
-        l.data === novaData && l.descricao === item.descricao && l.valor === item.valor
-      );
-
-      if (!jaExiste) {
-        todosLancamentos.push({
-          ...item,
-          id: Date.now() + Math.random(),
-          data: novaData
-        });
-        inseridos++;
-      }
-    }
-  });
-
-  salvarLocalStorage();
-  alert(`Feito! Criadas ${inseridos} réplicas para o restante do ano.`);
-  carregarDados();
-}
-
 function salvarLocalStorage() {
   localStorage.setItem('financas_anual_v4', JSON.stringify(todosLancamentos));
 }
@@ -355,7 +316,7 @@ function alternarTela(tela) {
   }
 }
 
-// 5. DASHBOARD & GRÁFICO ACUMULADO
+// 4. DASHBOARD & GRÁFICO ACUMULADO
 function atualizarDashboardAnual() {
   const lancamentosDoAno = todosLancamentos.filter(l => l.data.startsWith(anoAtual));
 
@@ -389,7 +350,7 @@ function atualizarDashboardAnual() {
     totalSaidasAno += sMes;
     saldoAcumuladoGlobal += (eMes - sMes);
 
-    labelsMeses.push(m.nome);
+    labelsMeses.push(m.nome.substring(0, 3));
     acumuladoMeses.push(saldoAcumuladoGlobal);
   });
 
