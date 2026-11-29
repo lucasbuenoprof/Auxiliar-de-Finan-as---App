@@ -7,7 +7,7 @@ body {
   flex-direction: column;
   min-height: 100vh;
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-  background-color: #f8f9fa;
+  background-color: #f4f6f9;
 }
 
 .container-fluid.px-2 {
@@ -18,12 +18,73 @@ footer {
   margin-top: auto;
 }
 
+/* Navbar Estilo Dark da Imagem */
+.bg-navbar-dark {
+  background-color: #212529 !important;
+}
+
+.btn-nav-pill {
+  color: #ffffff;
+  background-color: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 3px 10px;
+  transition: all 0.2s ease;
+}
+
+.btn-nav-pill:hover,
+.btn-nav-pill.active {
+  color: #212529;
+  background-color: #ffffff;
+  border-color: #ffffff;
+  font-weight: 700;
+}
+
+.select-ano-dark {
+  background-color: #ffffff;
+  color: #212529;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+/* Cards Superiores (Estilo Pastel da Imagem) */
+.card-resumo-entrada {
+  background-color: #d1e7dd !important;
+  color: #0f5132 !important;
+  border: 1px solid #a3cfbb !important;
+  border-radius: 8px;
+}
+
+.card-resumo-saida {
+  background-color: #f8d7da !important;
+  color: #842029 !important;
+  border: 1px solid #f5c2c7 !important;
+  border-radius: 8px;
+}
+
+.card-resumo-saldo {
+  background-color: #0d6efd !important;
+  color: #ffffff !important;
+  border: 1px solid #0b5ed7 !important;
+  border-radius: 8px;
+}
+
+/* Cabeçalho Escuro da Tabela */
+.table-header-dark th {
+  background-color: #212529 !important;
+  color: #ffffff !important;
+  font-weight: 600;
+  border: none;
+}
+
 /* Otimização da Tabela para Celular */
 .tabela-compacta th, 
 .tabela-compacta td {
-  padding: 6px 3px !important;
+  padding: 7px 4px !important;
   font-size: 0.8rem;
-  white-space: nowrap; /* Impede a quebra desordenada de texto */
+  white-space: nowrap;
 }
 
 .item-badge {
@@ -41,9 +102,10 @@ footer {
   transform: scale(1.05);
 }
 
+/* Badges de Status (Cores Pastel) */
 .status-badge {
   font-weight: 600;
-  padding: 2px 5px;
+  padding: 2px 6px;
   border-radius: 4px;
   font-size: 0.72rem;
 }
@@ -51,16 +113,19 @@ footer {
 .status-verde {
   background-color: #d1e7dd;
   color: #0f5132;
+  border: 1px solid #a3cfbb;
 }
 
 .status-amarelo {
   background-color: #fff3cd;
   color: #664d03;
+  border: 1px solid #ffe69c;
 }
 
 .status-vermelho {
   background-color: #f8d7da;
   color: #842029;
+  border: 1px solid #f5c2c7;
 }
 
 .transition-card {
@@ -80,7 +145,7 @@ footer {
   background-color: #dc3545 !important;
 }
 
-/* Ajustes finos para telas menores que 576px */
+/* Ajustes Responsivos para Telas de Celular */
 @media (max-width: 576px) {
   .tabela-compacta th, 
   .tabela-compacta td {

@@ -41,6 +41,44 @@ function carregarDados() {
   atualizarDashboardAnual();
 }
 
+// ----------------------------------------------------
+// SISTEMA DE ALERTAS E TOASTS FLUTUANTES (FEEDBACK)
+// ----------------------------------------------------
+function exibirAlerta(mensagem, tipo = 'success') {
+  let containerToast = document.getElementById('toast-container');
+  if (!containerToast) {
+    containerToast = document.createElement('div');
+    containerToast.id = 'toast-container';
+    containerToast.className = 'position-fixed bottom-0 end-0 p-3';
+    containerToast.style.zIndex = '1100';
+    document.body.appendChild(containerToast);
+  }
+
+  const toastId = 'toast-' + Date.now();
+  const bgClass = tipo === 'success' ? 'bg-success' : (tipo === 'danger' ? 'bg-danger' : 'bg-warning');
+  const icone = tipo === 'success' ? 'fa-check-circle' : (tipo === 'danger' ? 'fa-circle-xmark' : 'fa-triangle-exclamation');
+
+  const toastHTML = `
+    <div id="${toastId}" class="toast align-items-center text-white ${bgClass} border-0 shadow" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body fw-bold">
+          <i class="fa-solid ${icone} me-2"></i>${mensagem}
+        </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  `;
+
+  containerToast.insertAdjacentHTML('beforeend', toastHTML);
+  const elemToast = document.getElementById(toastId);
+  const bsToast = new bootstrap.Toast(elemToast, { delay: 3000 });
+  bsToast.show();
+
+  elemToast.addEventListener('hidden.bs.toast', () => {
+    elemToast.remove();
+  });
+}
+
 function atualizarCategoriasModal() {
   const tipo = document.getElementById('modal-tipo').value;
   const selectCat = document.getElementById('modal-categoria');
@@ -54,7 +92,9 @@ function atualizarCategoriasModal() {
   });
 }
 
-// 1. VISÃO ANUAL (EXATAMENTE 6 COLUNAS)
+// ----------------------------------------------------
+// 1. VISÃO ANUAL (CONTÍNUA)
+// ----------------------------------------------------
 function renderizarVisaoAnual() {
   const tbody = document.getElementById('tabela-anual-corpo');
   if (!tbody) return;
@@ -64,7 +104,6 @@ function renderizarVisaoAnual() {
   let entradasAno = 0;
   let saidasAno = 0;
   
-  // Saldo contínuo acumulado de anos anteriores
   let saldoContinuoAcumulado = todosLancamentos
     .filter(l => l.data < `${anoAtual}-01-01`)
     .reduce((acc, item) => item.tipo === 'entrada' ? acc + item.valor : acc - item.valor, 0);
@@ -121,7 +160,9 @@ function renderizarVisaoAnual() {
   document.getElementById('resumo-ano-saldo').textContent = `Saldo Geral: ${saldoContinuoAcumulado.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`;
 }
 
-// 2. DETALHAMENTO DO MÊS
+// ----------------------------------------------------
+// 2. DETALHAMENTO MENSAL (TETO DIÁRIO FIXO)
+// ----------------------------------------------------
 function renderizarTabelaMensal() {
   const tbody = document.getElementById('tabela-mensal-corpo');
   const mesSel = document.getElementById('select-mes-detalhe')?.value || '01';
@@ -130,12 +171,29 @@ function renderizarTabelaMensal() {
   tbody.innerHTML = '';
   const chaveMes = `${anoAtual}-${mesSel}`;
 
+  const [ano, mes] = chaveMes.split('-').map(Number);
+  const totalDiasNoMes = new Date(ano, mes, 0).getDate();
+
   let saldoAcumuladoGeral = todosLancamentos
     .filter(l => l.data < `${chaveMes}-01`)
     .reduce((acc, item) => item.tipo === 'entrada' ? acc + item.valor : acc - item.valor, 0);
 
-  const [ano, mes] = chaveMes.split('-').map(Number);
-  const totalDiasNoMes = new Date(ano, mes, 0).getDate();
+  const totalEntradasMes = todosLancamentos
+    .filter(l => l.data.substring(0, 7) === chaveMes && l.tipo === 'entrada')
+    .reduce((acc, item) => acc + item.valor, 0);
+
+  const saldoDisponivelTotal = saldoAcumuladoGeral + totalEntradasMes;
+
+  const primeiroDiaComEntrada = todosLancamentos
+    .filter(l => l.data.substring(0, 7) === chaveMes && l.tipo === 'entrada')
+    .map(l => parseInt(l.data.split('-')[2]))
+    .sort((a, b) => a - b)[0] || 1;
+
+  const diasParaDividir = totalDiasNoMes - primeiroDiaComEntrada + 1;
+
+  const tetoDiarioFixo = (saldoDisponivelTotal > 0 && diasParaDividir > 0) 
+    ? (saldoDisponivelTotal / diasParaDividir) 
+    : 0;
 
   for (let dia = 1; dia <= totalDiasNoMes; dia++) {
     const diaPad = dia.toString().padStart(2, '0');
@@ -168,6 +226,19 @@ function renderizarTabelaMensal() {
 
     saldoAcumuladoGeral += (eDia - sDia);
 
+    let htmlTetoDiario = '';
+
+    if (saldoAcumuladoGeral <= 0 && dia < primeiroDiaComEntrada) {
+      htmlTetoDiario = `<span class="text-muted small">-</span>`;
+    } else {
+      if (tetoDiarioFixo >= 0) {
+        htmlTetoDiario = `<span class="text-success fw-bold">${tetoDiarioFixo.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}/dia</span>`;
+      } else {
+        const economizarDiaria = Math.abs(tetoDiarioFixo);
+        htmlTetoDiario = `<span class="text-danger fw-bold">-${economizarDiaria.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}/dia</span>`;
+      }
+    }
+
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td class="fw-bold bg-light">${dia}</td>
@@ -177,11 +248,7 @@ function renderizarTabelaMensal() {
       <td class="${saldoAcumuladoGeral >= 0 ? 'text-primary' : 'text-danger'} fw-bold">
         ${saldoAcumuladoGeral.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
       </td>
-      <td>
-        <button class="btn btn-sm btn-outline-primary border-0 p-0 px-1" onclick="abrirModalForm('${dataStr}')">
-          <i class="fa-solid fa-plus-circle"></i>
-        </button>
-      </td>
+      <td>${htmlTetoDiario}</td>
     `;
     tbody.appendChild(tr);
   }
@@ -192,11 +259,14 @@ function verDetalheMes(numMes) {
   alternarTela('mensal');
 }
 
-// 3. MODAL DE CADASTRO E EDIÇÃO
+// ----------------------------------------------------
+// 3. MODAL DE CADASTRO, EDIÇÃO E EXCLUSÃO
+// ----------------------------------------------------
 function abrirModalForm(dataPadrao = null) {
   document.getElementById('edit-id').value = '';
   document.getElementById('btn-modal-excluir').classList.add('d-none');
-  document.getElementById('modalLancamentoTitulo').innerHTML = '<i class="fa-solid fa-plus-circle me-2"></i>Novo Lançamento';
+  // Título sem '+' duplicado
+  document.getElementById('modalLancamentoTitulo').innerHTML = '<i class="fa-solid fa-plus-circle me-2 text-primary"></i>Novo Lançamento';
   document.getElementById('modal-descricao').value = '';
   document.getElementById('modal-valor').value = '';
   document.getElementById('modal-tipo').value = 'saida';
@@ -219,7 +289,7 @@ function editarLancamento(id) {
 
   document.getElementById('edit-id').value = item.id;
   document.getElementById('btn-modal-excluir').classList.remove('d-none');
-  document.getElementById('modalLancamentoTitulo').innerHTML = '<i class="fa-solid fa-pen-to-square me-2"></i>Editar Lançamento';
+  document.getElementById('modalLancamentoTitulo').innerHTML = '<i class="fa-solid fa-pen-to-square me-2 text-primary"></i>Editar Lançamento';
   document.getElementById('modal-data').value = item.data;
   document.getElementById('modal-descricao').value = item.descricao;
   document.getElementById('modal-valor').value = item.valor;
@@ -243,6 +313,11 @@ function salvarModalLancamento(e) {
   const catVal = document.getElementById('modal-categoria').value;
   const recVal = document.getElementById('modal-recorrente').value;
 
+  if (isNaN(valorVal) || valorVal <= 0) {
+    exibirAlerta('Informe um valor válido e maior que zero!', 'warning');
+    return;
+  }
+
   if (editId) {
     const idx = todosLancamentos.findIndex(l => l.id == editId);
     if (idx !== -1) {
@@ -256,6 +331,7 @@ function salvarModalLancamento(e) {
         recorrente: recVal
       };
     }
+    exibirAlerta('Lançamento atualizado com sucesso!', 'success');
   } else {
     todosLancamentos.push({
       id: Date.now(),
@@ -266,6 +342,7 @@ function salvarModalLancamento(e) {
       categoria: catVal,
       recorrente: recVal
     });
+    exibirAlerta('Novo lançamento salvo com sucesso!', 'success');
   }
 
   salvarLocalStorage();
@@ -277,11 +354,13 @@ function excluirLancamentoModal() {
   const editId = document.getElementById('edit-id').value;
   if (!editId) return;
 
-  if (confirm('Deseja realmente excluir este lançamento?')) {
+  // Mensagem exata solicitada
+  if (confirm('Tem certeza que deseja excluir ?')) {
     todosLancamentos = todosLancamentos.filter(l => l.id != editId);
     salvarLocalStorage();
     modalBs.hide();
     carregarDados();
+    exibirAlerta('Lançamento excluído com sucesso!', 'danger');
   }
 }
 
@@ -316,7 +395,9 @@ function alternarTela(tela) {
   }
 }
 
-// 4. DASHBOARD & GRÁFICO ACUMULADO
+// ----------------------------------------------------
+// 4. DASHBOARD E GRÁFICO
+// ----------------------------------------------------
 function atualizarDashboardAnual() {
   const lancamentosDoAno = todosLancamentos.filter(l => l.data.startsWith(anoAtual));
 
