@@ -1,5 +1,6 @@
 let todosLancamentos = JSON.parse(localStorage.getItem('financas_anual_v4')) || [];
 let anoAtual = '2026';
+let telaAtiva = 'mensal';
 let graficoChartInstance = null;
 let modalBs = null;
 
@@ -26,7 +27,6 @@ const categoriasMap = {
 document.addEventListener('DOMContentLoaded', () => {
   const elAno = document.getElementById('select-ano');
   
-  // 1. Obtém o ano e o mês atual real do sistema/navegador
   const hoje = new Date();
   anoAtual = hoje.getFullYear().toString();
   const mesAtualStr = (hoje.getMonth() + 1).toString().padStart(2, '0');
@@ -35,7 +35,6 @@ document.addEventListener('DOMContentLoaded', () => {
     elAno.value = anoAtual;
   }
 
-  // 2. Define o mês atual no <select> de detalhe mensal
   const elMesSel = document.getElementById('select-mes-detalhe');
   if (elMesSel) {
     elMesSel.value = mesAtualStr;
@@ -44,8 +43,6 @@ document.addEventListener('DOMContentLoaded', () => {
   modalBs = new bootstrap.Modal(document.getElementById('modalLancamento'));
 
   atualizarCategoriasModal();
-  
-  // 3. Abre a aplicação diretamente na aba MENSAL
   alternarTela('mensal');
 });
 
@@ -58,9 +55,12 @@ function carregarDados() {
   atualizarDashboardAnual();
 }
 
-// ----------------------------------------------------
-// SISTEMA DE ALERTAS E TOASTS FLUTUANTES (FEEDBACK)
-// ----------------------------------------------------
+// Ação acionada ao clicar no botão "Atualizar" na Navbar
+function carregarDadosComAlerta() {
+  carregarDados();
+  exibirAlerta('Dados recalculados e atualizados!', 'success');
+}
+
 function exibirAlerta(mensagem, tipo = 'success') {
   let containerToast = document.getElementById('toast-container');
   if (!containerToast) {
@@ -109,8 +109,19 @@ function atualizarCategoriasModal() {
   });
 }
 
+function togglePainelReplicar() {
+  const chk = document.getElementById('check-replicar').checked;
+  const painel = document.getElementById('painel-replicar');
+  if (chk) {
+    painel.classList.remove('d-none');
+    document.getElementById('select-replicar-ano').value = anoAtual;
+  } else {
+    painel.classList.add('d-none');
+  }
+}
+
 // ----------------------------------------------------
-// 1. VISÃO ANUAL (CONTÍNUA)
+// 1. VISÃO ANUAL
 // ----------------------------------------------------
 function renderizarVisaoAnual() {
   const tbody = document.getElementById('tabela-anual-corpo');
@@ -156,7 +167,7 @@ function renderizarVisaoAnual() {
 
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td class="fw-bold bg-light">${m.nome}</td>
+      <td class="fw-bold text-light">${m.nome}</td>
       <td class="text-success fw-bold">${eMes > 0 ? eMes.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : '-'}</td>
       <td class="text-danger fw-bold">${sMes > 0 ? sMes.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : '-'}</td>
       <td class="${saldoContinuoAcumulado >= 0 ? 'text-primary' : 'text-danger'} fw-bold">
@@ -171,13 +182,11 @@ function renderizarVisaoAnual() {
     `;
     tbody.appendChild(tr);
   });
-
-  document.getElementById('resumo-ano-entradas').textContent = `Entradas: ${entradasAno.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`;
-  document.getElementById('resumo-ano-saidas').textContent = `Saídas: ${saidasAno.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`;
-  document.getElementById('resumo-ano-saldo').textContent = `Saldo Geral: ${saldoContinuoAcumulado.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`;
 }
 
-// 2. DETALHAMENTO MENSAL (TETO DIÁRIO FIXO A PARTIR DA PRIMEIRA ENTRADA/POSITIVAÇÃO)
+// ----------------------------------------------------
+// 2. DETALHAMENTO MENSAL
+// ----------------------------------------------------
 function renderizarTabelaMensal() {
   const tbody = document.getElementById('tabela-mensal-corpo');
   const hoje = new Date();
@@ -192,34 +201,27 @@ function renderizarTabelaMensal() {
   const [ano, mes] = chaveMes.split('-').map(Number);
   const totalDiasNoMes = new Date(ano, mes, 0).getDate();
 
-  // Saldo continuado acumulado até o início deste mês
   let saldoAcumuladoGeral = todosLancamentos
     .filter(l => l.data < `${chaveMes}-01`)
     .reduce((acc, item) => item.tipo === 'entrada' ? acc + item.valor : acc - item.valor, 0);
 
-  // Total de Entradas no mês + Saldo anterior
   const totalEntradasMes = todosLancamentos
     .filter(l => l.data.substring(0, 7) === chaveMes && l.tipo === 'entrada')
     .reduce((acc, item) => acc + item.valor, 0);
 
-  // Total de Saídas no mês
   const totalSaidasMes = todosLancamentos
     .filter(l => l.data.substring(0, 7) === chaveMes && l.tipo === 'saida')
     .reduce((acc, item) => acc + item.valor, 0);
 
-  // Saldo líquido final do mês para distribuição
   const saldoDisponivelTotal = saldoAcumuladoGeral + totalEntradasMes - totalSaidasMes;
 
-  // Descobre o primeiro dia em que há entrada no mês
   const primeiroDiaComEntrada = todosLancamentos
     .filter(l => l.data.substring(0, 7) === chaveMes && l.tipo === 'entrada')
     .map(l => parseInt(l.data.split('-')[2]))
     .sort((a, b) => a - b)[0] || 1;
 
-  // Quantidade de dias do primeiro dia de entrada até o fim do mês
   const diasParaDividir = totalDiasNoMes - primeiroDiaComEntrada + 1;
 
-  // Calcula um ÚNICO teto fixo para todo o período a partir da entrada
   const tetoDiarioFixo = (saldoDisponivelTotal > 0 && diasParaDividir > 0) 
     ? (saldoDisponivelTotal / diasParaDividir) 
     : 0;
@@ -246,7 +248,7 @@ function renderizarTabelaMensal() {
         const badgeClass = isEntrada ? 'bg-success' : 'bg-danger';
 
         HTMLItens += `
-          <span class="badge ${badgeClass} item-badge" onclick="editarLancamento(${item.id})" title="Editar">
+          <span class="badge ${badgeClass} item-badge" onclick="editarLancamento(${item.id})" title="Clique para Editar / Replicar">
             ${item.descricao} (${valFmt})
           </span>
         `;
@@ -257,17 +259,15 @@ function renderizarTabelaMensal() {
 
     let htmlTetoDiario = '';
 
-    // Se o saldo acumulado for negativo ou anterior à entrada, exibe '-'
     if (saldoAcumuladoGeral <= 0) {
       htmlTetoDiario = `<span class="text-muted small">-</span>`;
     } else {
-      // Exibe o mesmo valor estático para todos os dias positivos
       htmlTetoDiario = `<span class="text-success fw-bold">${tetoDiarioFixo.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}/dia</span>`;
     }
 
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td class="fw-bold bg-light">${dia}</td>
+      <td class="fw-bold text-light">${dia}</td>
       <td class="text-start">${HTMLItens}</td>
       <td class="text-success fw-bold">${eDia > 0 ? eDia.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : '-'}</td>
       <td class="text-danger fw-bold">${sDia > 0 ? sDia.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : '-'}</td>
@@ -279,8 +279,14 @@ function renderizarTabelaMensal() {
     tbody.appendChild(tr);
   }
 }
+
+function verDetalheMes(numMes) {
+  document.getElementById('select-mes-detalhe').value = numMes;
+  alternarTela('mensal');
+}
+
 // ----------------------------------------------------
-// 3. MODAL DE CADASTRO, EDIÇÃO E EXCLUSÃO
+// 3. MODAL DE CADASTRO, EDIÇÃO E REPLICAÇÃO
 // ----------------------------------------------------
 function abrirModalForm(dataPadrao = null) {
   document.getElementById('edit-id').value = '';
@@ -291,6 +297,10 @@ function abrirModalForm(dataPadrao = null) {
   document.getElementById('modal-tipo').value = 'saida';
   atualizarCategoriasModal();
   document.getElementById('modal-recorrente').value = 'nao';
+
+  document.getElementById('check-replicar').checked = false;
+  document.getElementById('painel-replicar').classList.add('d-none');
+  document.querySelectorAll('.check-mes').forEach(c => c.checked = false);
 
   if (dataPadrao) {
     document.getElementById('modal-data').value = dataPadrao;
@@ -310,7 +320,7 @@ function editarLancamento(id) {
 
   document.getElementById('edit-id').value = item.id;
   document.getElementById('btn-modal-excluir').classList.remove('d-none');
-  document.getElementById('modalLancamentoTitulo').innerHTML = '<i class="fa-solid fa-pen-to-square me-2 text-primary"></i>Editar Lançamento';
+  document.getElementById('modalLancamentoTitulo').innerHTML = '<i class="fa-solid fa-pen-to-square me-2 text-primary"></i>Editar / Replicar Lançamento';
   document.getElementById('modal-data').value = item.data;
   document.getElementById('modal-descricao').value = item.descricao;
   document.getElementById('modal-valor').value = item.valor;
@@ -319,6 +329,10 @@ function editarLancamento(id) {
   atualizarCategoriasModal();
   document.getElementById('modal-categoria').value = item.categoria;
   document.getElementById('modal-recorrente').value = item.recorrente;
+
+  document.getElementById('check-replicar').checked = false;
+  document.getElementById('painel-replicar').classList.add('d-none');
+  document.querySelectorAll('.check-mes').forEach(c => c.checked = false);
 
   modalBs.show();
 }
@@ -352,7 +366,6 @@ function salvarModalLancamento(e) {
         recorrente: recVal
       };
     }
-    exibirAlerta('Lançamento atualizado com sucesso!', 'success');
   } else {
     todosLancamentos.push({
       id: Date.now(),
@@ -363,12 +376,47 @@ function salvarModalLancamento(e) {
       categoria: catVal,
       recorrente: recVal
     });
-    exibirAlerta('Novo lançamento salvo com sucesso!', 'success');
+  }
+
+  const querReplicar = document.getElementById('check-replicar').checked;
+  let replicadosContador = 0;
+
+  if (querReplicar) {
+    const anoDestino = document.getElementById('select-replicar-ano').value;
+    const diaOrigem = dataVal.split('-')[2];
+
+    const mesesSelecionados = Array.from(document.querySelectorAll('.check-mes:checked')).map(cb => cb.value);
+
+    mesesSelecionados.forEach(mesDestino => {
+      const maxDiasDestino = new Date(parseInt(anoDestino), parseInt(mesDestino), 0).getDate();
+      const diaAjustado = Math.min(parseInt(diaOrigem), maxDiasDestino).toString().padStart(2, '0');
+      const dataReplicada = `${anoDestino}-${mesDestino}-${diaAjustado}`;
+
+      const jaExiste = todosLancamentos.some(l => l.data === dataReplicada && l.descricao === descVal && l.valor === valorVal);
+      if (!jaExiste) {
+        todosLancamentos.push({
+          id: Date.now() + Math.random(),
+          data: dataReplicada,
+          descricao: descVal,
+          valor: valorVal,
+          tipo: tipoVal,
+          categoria: catVal,
+          recorrente: recVal
+        });
+        replicadosContador++;
+      }
+    });
   }
 
   salvarLocalStorage();
   modalBs.hide();
   carregarDados();
+
+  if (replicadosContador > 0) {
+    exibirAlerta(`Lançamento salvo e replicado para ${replicadosContador} mês(es)!`, 'success');
+  } else {
+    exibirAlerta(editId ? 'Lançamento atualizado com sucesso!' : 'Novo lançamento salvo com sucesso!', 'success');
+  }
 }
 
 function excluirLancamentoModal() {
@@ -389,6 +437,8 @@ function salvarLocalStorage() {
 }
 
 function alternarTela(tela) {
+  telaAtiva = tela;
+
   const telaAnual = document.getElementById('tela-anual');
   const telaMensal = document.getElementById('tela-mensal');
   const telaDashboard = document.getElementById('tela-dashboard');
@@ -558,18 +608,18 @@ function renderizarReservaAnual(entradas, saidas) {
   const saldoAno = entradas - saidas;
   const metaReservaAno = entradas * 0.20;
 
-  let html = '<ul class="list-group list-group-flush small">';
+  let html = '<ul class="list-group list-group-flush small bg-transparent">';
 
   if (saldoAno > 0) {
     html += `
-      <li class="list-group-item px-0 py-1">
+      <li class="list-group-item bg-transparent text-light px-0 py-1">
         <strong class="text-success"><i class="fa-solid fa-piggy-bank me-1"></i> Reserva:</strong> 
         Saldo acumulado de ${saldoAno.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}. 
         Meta ideal de aporte: <strong>${metaReservaAno.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} (20%)</strong>.
       </li>`;
   } else {
     html += `
-      <li class="list-group-item px-0 py-1">
+      <li class="list-group-item bg-transparent text-light px-0 py-1">
         <strong class="text-danger"><i class="fa-solid fa-triangle-exclamation me-1"></i> Alerta:</strong> 
         O acumulado está negativo. Reduza gastos nos meses seguintes.
       </li>`;

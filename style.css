@@ -7,7 +7,7 @@ body {
   flex-direction: column;
   min-height: 100vh;
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-  background-color: #f4f6f9;
+  background-color: #212529;
 }
 
 .container-fluid.px-2 {
@@ -18,11 +18,7 @@ footer {
   margin-top: auto;
 }
 
-/* Navbar Estilo Dark da Imagem */
-.bg-navbar-dark {
-  background-color: #212529 !important;
-}
-
+/* Botões da Navbar */
 .btn-nav-pill {
   color: #ffffff;
   background-color: transparent;
@@ -42,44 +38,7 @@ footer {
   font-weight: 700;
 }
 
-.select-ano-dark {
-  background-color: #ffffff;
-  color: #212529;
-  border-radius: 6px;
-  font-weight: 600;
-}
-
-/* Cards Superiores (Estilo Pastel da Imagem) */
-.card-resumo-entrada {
-  background-color: #d1e7dd !important;
-  color: #0f5132 !important;
-  border: 1px solid #a3cfbb !important;
-  border-radius: 8px;
-}
-
-.card-resumo-saida {
-  background-color: #f8d7da !important;
-  color: #842029 !important;
-  border: 1px solid #f5c2c7 !important;
-  border-radius: 8px;
-}
-
-.card-resumo-saldo {
-  background-color: #0d6efd !important;
-  color: #ffffff !important;
-  border: 1px solid #0b5ed7 !important;
-  border-radius: 8px;
-}
-
-/* Cabeçalho Escuro da Tabela */
-.table-header-dark th {
-  background-color: #212529 !important;
-  color: #ffffff !important;
-  font-weight: 600;
-  border: none;
-}
-
-/* Otimização da Tabela para Celular */
+/* Otimização da Tabela para Celular e Visualização Dark */
 .tabela-compacta th, 
 .tabela-compacta td {
   padding: 7px 4px !important;
@@ -102,7 +61,7 @@ footer {
   transform: scale(1.05);
 }
 
-/* Badges de Status (Cores Pastel) */
+/* Badges de Status Anual */
 .status-badge {
   font-weight: 600;
   padding: 2px 6px;
@@ -111,41 +70,37 @@ footer {
 }
 
 .status-verde {
-  background-color: #d1e7dd;
-  color: #0f5132;
-  border: 1px solid #a3cfbb;
+  background-color: rgba(25, 135, 84, 0.2);
+  color: #2eca8a;
+  border: 1px solid #198754;
 }
 
 .status-amarelo {
-  background-color: #fff3cd;
-  color: #664d03;
-  border: 1px solid #ffe69c;
+  background-color: rgba(255, 193, 7, 0.2);
+  color: #ffda6a;
+  border: 1px solid #ffc107;
 }
 
 .status-vermelho {
-  background-color: #f8d7da;
-  color: #842029;
-  border: 1px solid #f5c2c7;
+  background-color: rgba(220, 53, 69, 0.2);
+  color: #ea868f;
+  border: 1px solid #dc3545;
 }
 
-.transition-card {
-  transition: all 0.3s ease-in-out;
-}
-
+/* Bordas Laterais de Saúde Financeira */
 .saude-bg-verde {
-  background-color: #198754 !important;
+  border-left: 4px solid #198754 !important;
 }
 
 .saude-bg-amarelo {
-  background-color: #ffc107 !important;
-  color: #212529 !important;
+  border-left: 4px solid #ffc107 !important;
 }
 
 .saude-bg-vermelho {
-  background-color: #dc3545 !important;
+  border-left: 4px solid #dc3545 !important;
 }
 
-/* Ajustes Responsivos para Telas de Celular */
+/* Responsividade Mobile */
 @media (max-width: 576px) {
   .tabela-compacta th, 
   .tabela-compacta td {

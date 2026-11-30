@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-bs-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,41 +11,50 @@
   <!-- CSS Customizado -->
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="bg-dark text-light">
 
-  <!-- Barra de Navegação Dark -->
-  <nav class="navbar navbar-expand-lg navbar-dark bg-navbar-dark shadow-sm py-2">
+  <!-- BARRA DE NAVEGAÇÃO STICKY -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-black border-bottom border-secondary sticky-top">
     <div class="container-fluid">
-      <a class="navbar-brand fw-bold d-flex align-items-center me-3" href="#">
-        <i class="fa-solid fa-wallet text-success me-2"></i>Auxiliar de Finanças
+      <a class="navbar-brand fw-bold text-success me-3" href="#">
+        <i class="fa-solid fa-wallet me-2"></i>Auxiliar de Finanças
       </a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
         <span class="navbar-toggler-icon"></span>
       </button>
       <div class="collapse navbar-collapse" id="navbarNav">
-        <ul class="navbar-nav me-auto gap-1 my-2 my-lg-0">
+        <ul class="navbar-nav nav-pills me-auto gap-1 my-2 my-lg-0">
           <li class="nav-item">
-            <button class="btn btn-nav-pill active" id="btn-nav-anual" onclick="alternarTela('anual')">
-              <i class="fa-solid fa-calendar me-1"></i>Anual
+            <button class="btn btn-nav-pill me-1" id="btn-nav-anual" onclick="alternarTela('anual')">
+              <i class="fa-solid fa-calendar-days me-1"></i>Anual
             </button>
           </li>
           <li class="nav-item">
-            <button class="btn btn-nav-pill" id="btn-nav-mensal" onclick="alternarTela('mensal')">
+            <button class="btn btn-nav-pill me-1 active" id="btn-nav-mensal" onclick="alternarTela('mensal')">
               <i class="fa-solid fa-table-cells me-1"></i>Mês
             </button>
           </li>
           <li class="nav-item">
-            <button class="btn btn-nav-pill" id="btn-nav-dashboard" onclick="alternarTela('dashboard')">
+            <button class="btn btn-nav-pill me-1" id="btn-nav-dashboard" onclick="alternarTela('dashboard')">
               <i class="fa-solid fa-chart-line me-1"></i>Dashboard
             </button>
           </li>
         </ul>
+        
+        <!-- CONTROLES FIXOS NA NAVBAR (SELETOR DE ANO + BOTÃO ATUALIZAR) -->
         <div class="d-flex align-items-center gap-2">
           <label for="select-ano" class="text-white-50 small fw-bold me-1 mb-0">Ano:</label>
-          <select id="select-ano" class="form-select form-select-sm select-ano-dark" onchange="carregarDados()">
+          <select id="select-ano" class="form-select form-select-sm bg-dark text-light border-secondary" style="width: 90px;" onchange="carregarDados()">
+            <option value="2025">2025</option>
             <option value="2026" selected>2026</option>
             <option value="2027">2027</option>
+            <option value="2028">2028</option>
           </select>
+
+          <!-- BOTÃO DE ATUALIZAÇÃO SEMPRE VISÍVEL -->
+          <button class="btn btn-sm btn-outline-info fw-bold" onclick="carregarDadosComAlerta()" title="Recarregar Dados">
+            <i class="fa-solid fa-rotate me-1"></i>Atualizar
+          </button>
         </div>
       </div>
     </div>
@@ -53,41 +62,14 @@
 
   <div class="container-fluid px-2 py-3">
 
-    <!-- TELA 1: VISÃO ANUAL -->
-    <div id="tela-anual">
-      <div class="card shadow-sm border-0">
-        <div class="card-header bg-white fw-bold d-flex align-items-center justify-content-between py-2 border-bottom">
-          <span class="fs-6 text-dark"><i class="fa-solid fa-chart-bar me-2 text-primary"></i>Evolução dos 12 Meses</span>
-          <button class="btn btn-sm btn-primary fw-bold px-3" onclick="abrirModalForm()">
-            <i class="fa-solid fa-plus me-1"></i> Novo Lançamento
-          </button>
-        </div>
-        <div class="table-responsive">
-          <table class="table table-hover align-middle text-center mb-0 tabela-compacta">
-            <thead class="table-header-dark">
-              <tr>
-                <th>Mês</th>
-                <th>Entradas</th>
-                <th>Saídas</th>
-                <th>Saldo Geral</th>
-                <th>Saúde</th>
-                <th>Ação</th>
-              </tr>
-            </thead>
-            <tbody id="tabela-anual-corpo">
-              <!-- JS -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- TELA 2: DETALHAMENTO MENSAL -->
-    <div id="tela-mensal" class="d-none">
-      <div class="d-flex align-items-center justify-content-between mb-3">
+    <!-- TELA: MENSAL (ABRE POR PADRÃO) -->
+    <div id="tela-mensal">
+      <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
         <div class="d-flex align-items-center gap-2">
-          <label for="select-mes-detalhe" class="fw-bold text-secondary mb-0"><i class="fa-solid fa-calendar-day me-1"></i>Diário:</label>
-          <select id="select-mes-detalhe" class="form-select form-select-sm w-auto fw-bold" onchange="renderizarTabelaMensal()">
+          <label for="select-mes-detalhe" class="fw-bold text-secondary mb-0">
+            <i class="fa-solid fa-calendar-day me-1"></i>Diário:
+          </label>
+          <select id="select-mes-detalhe" class="form-select form-select-sm bg-dark text-light border-secondary w-auto fw-bold" onchange="renderizarTabelaMensal()">
             <option value="01">Janeiro</option>
             <option value="02">Fevereiro</option>
             <option value="03">Março</option>
@@ -107,20 +89,47 @@
         </button>
       </div>
 
-      <div class="card shadow-sm border-0">
+      <div class="table-responsive">
+        <table class="table table-dark table-striped table-hover align-middle text-center mb-0 tabela-compacta border border-secondary">
+          <thead class="table-header-dark">
+            <tr>
+              <th style="width: 60px;">Dia</th>
+              <th style="width: 38%;" class="text-start">Lançamentos</th>
+              <th style="width: 130px;">Entradas</th>
+              <th style="width: 130px;">Saídas</th>
+              <th style="width: 140px;">Saldo Acumulado</th>
+              <th style="width: 150px;">Teto Diário Ideal</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-mensal-corpo">
+            <!-- JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TELA: VISÃO ANUAL -->
+    <div id="tela-anual" class="d-none">
+      <div class="card shadow-sm border border-secondary bg-dark text-light">
+        <div class="card-header bg-black text-light fw-bold d-flex align-items-center justify-content-between py-2 border-bottom border-secondary">
+          <span class="fs-6"><i class="fa-solid fa-chart-bar me-2 text-primary"></i>Evolução dos 12 Meses</span>
+          <button class="btn btn-sm btn-primary fw-bold px-3" onclick="abrirModalForm()">
+            <i class="fa-solid fa-plus me-1"></i> Novo Lançamento
+          </button>
+        </div>
         <div class="table-responsive">
-          <table class="table table-hover align-middle text-center mb-0 tabela-compacta">
+          <table class="table table-dark table-striped table-hover align-middle text-center mb-0 tabela-compacta">
             <thead class="table-header-dark">
               <tr>
-                <th style="width: 8%;">Dia</th>
-                <th style="width: 38%;" class="text-start">Lançamentos</th>
-                <th style="width: 13%;">Entradas</th>
-                <th style="width: 13%;">Saídas</th>
-                <th style="width: 14%;">Saldo Acumulado</th>
-                <th style="width: 14%;">Teto Diário Ideal</th>
+                <th>Mês</th>
+                <th>Entradas</th>
+                <th>Saídas</th>
+                <th>Saldo Geral</th>
+                <th>Saúde</th>
+                <th>Ação</th>
               </tr>
             </thead>
-            <tbody id="tabela-mensal-corpo">
+            <tbody id="tabela-anual-corpo">
               <!-- JS -->
             </tbody>
           </table>
@@ -128,25 +137,25 @@
       </div>
     </div>
 
-    <!-- TELA 3: DASHBOARD -->
+    <!-- TELA: DASHBOARD -->
     <div id="tela-dashboard" class="d-none">
       <div class="row g-3">
         <div class="col-12 col-md-6">
-          <div class="card shadow-sm p-3">
+          <div class="card bg-dark text-light border-secondary p-3 h-100">
             <h6 class="fw-bold mb-3 text-secondary"><i class="fa-solid fa-chart-line me-2"></i>Evolução do Saldo Geral</h6>
             <canvas id="graficoEvolucaoAnual" height="200"></canvas>
           </div>
         </div>
         <div class="col-12 col-md-6">
-          <div class="card shadow-sm p-3 mb-3 text-white" id="card-status-saude-anual">
+          <div class="card bg-dark text-light border-secondary p-3 mb-3" id="card-status-saude-anual">
             <h6 class="fw-bold mb-1" id="status-titulo">Saúde Financeira</h6>
             <div id="status-desc" class="small">Avaliando dados...</div>
           </div>
-          <div class="card shadow-sm p-3 mb-3">
+          <div class="card bg-dark text-light border-secondary p-3 mb-3">
             <h6 class="fw-bold mb-2 text-secondary"><i class="fa-solid fa-pie-chart me-2"></i>Gastos por Categoria</h6>
             <div id="container-categorias-anual"></div>
           </div>
-          <div class="card shadow-sm p-3">
+          <div class="card bg-dark text-light border-secondary p-3">
             <h6 class="fw-bold mb-2 text-secondary"><i class="fa-solid fa-vault me-2"></i>Recomendações e Reserva</h6>
             <div id="container-reserva-anual"></div>
           </div>
@@ -156,17 +165,16 @@
 
   </div>
 
-  <!-- Footer Dark Fixo de Assinatura -->
-  <footer class="bg-dark text-white text-center py-2 mt-auto border-top border-secondary">
+  <footer class="bg-black text-white text-center py-2 mt-auto border-top border-secondary">
     <small class="fw-light opacity-75">LB_devSolutions ℠ - 2026</small>
   </footer>
 
   <!-- MODAL DE LANÇAMENTOS -->
   <div class="modal fade" id="modalLancamento" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content">
+      <div class="modal-content bg-dark text-light border-secondary">
         <form onsubmit="salvarModalLancamento(event)">
-          <div class="modal-header bg-dark text-white py-2">
+          <div class="modal-header bg-black text-white py-2 border-bottom border-secondary">
             <h6 class="modal-title fw-bold" id="modalLancamentoTitulo">
               <i class="fa-solid fa-plus-circle me-2 text-primary"></i>Novo Lançamento
             </h6>
@@ -177,22 +185,22 @@
 
             <div class="mb-2">
               <label for="modal-data" class="form-label small fw-bold mb-1">Data:</label>
-              <input type="date" id="modal-data" class="form-control form-control-sm" required>
+              <input type="date" id="modal-data" class="form-control form-control-sm bg-black text-light border-secondary" required>
             </div>
 
             <div class="mb-2">
               <label for="modal-descricao" class="form-label small fw-bold mb-1">Descrição:</label>
-              <input type="text" id="modal-descricao" class="form-control form-control-sm" placeholder="Ex: Mercado, Salário...">
+              <input type="text" id="modal-descricao" class="form-control form-control-sm bg-black text-light border-secondary" placeholder="Ex: Mercado, Salário..." required>
             </div>
 
             <div class="row g-2 mb-2">
               <div class="col-6">
                 <label for="modal-valor" class="form-label small fw-bold mb-1">Valor (R$):</label>
-                <input type="number" step="0.01" id="modal-valor" class="form-control form-control-sm" placeholder="0,00" required>
+                <input type="number" step="0.01" id="modal-valor" class="form-control form-control-sm bg-black text-light border-secondary" placeholder="0,00" required>
               </div>
               <div class="col-6">
                 <label for="modal-tipo" class="form-label small fw-bold mb-1">Tipo:</label>
-                <select id="modal-tipo" class="form-select form-select-sm" onchange="atualizarCategoriasModal()">
+                <select id="modal-tipo" class="form-select form-select-sm bg-black text-light border-secondary" onchange="atualizarCategoriasModal()">
                   <option value="saida">Saída (Gasto)</option>
                   <option value="entrada">Entrada (Receita)</option>
                 </select>
@@ -202,23 +210,59 @@
             <div class="row g-2 mb-2">
               <div class="col-6">
                 <label for="modal-categoria" class="form-label small fw-bold mb-1">Categoria:</label>
-                <select id="modal-categoria" class="form-select form-select-sm">
+                <select id="modal-categoria" class="form-select form-select-sm bg-black text-light border-secondary">
                 </select>
               </div>
               <div class="col-6">
                 <label for="modal-recorrente" class="form-label small fw-bold mb-1">Recorrente:</label>
-                <select id="modal-recorrente" class="form-select form-select-sm">
+                <select id="modal-recorrente" class="form-select form-select-sm bg-black text-light border-secondary">
                   <option value="nao">Não (Único)</option>
                   <option value="sim">Sim (Fixo Mensal)</option>
                 </select>
               </div>
             </div>
+
+            <!-- PAINEL DE REPLICAÇÃO MULTI-MÊS / ANO -->
+            <div class="form-check form-switch mt-3 mb-2">
+              <input class="form-check-input" type="checkbox" id="check-replicar" onchange="togglePainelReplicar()">
+              <label class="form-check-label small fw-bold text-info" for="check-replicar">
+                <i class="fa-solid fa-copy me-1"></i>Replicar Lançamento para outros meses/ano
+              </label>
+            </div>
+
+            <div id="painel-replicar" class="p-2 border border-secondary rounded bg-black d-none mb-2">
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <label for="select-replicar-ano" class="small fw-bold mb-0">Ano de Destino:</label>
+                <select id="select-replicar-ano" class="form-select form-select-sm bg-dark text-light border-secondary w-auto">
+                  <option value="2025">2025</option>
+                  <option value="2026" selected>2026</option>
+                  <option value="2027">2027</option>
+                  <option value="2028">2028</option>
+                </select>
+              </div>
+              <label class="small fw-bold d-block mb-1 text-muted">Selecione os Meses:</label>
+              <div class="row g-1 text-start" id="container-checkboxes-meses">
+                <div class="col-4"><div class="form-check"><input class="form-check-input check-mes" type="checkbox" value="01" id="m01"><label class="form-check-label small" for="m01">Jan</label></div></div>
+                <div class="col-4"><div class="form-check"><input class="form-check-input check-mes" type="checkbox" value="02" id="m02"><label class="form-check-label small" for="m02">Fev</label></div></div>
+                <div class="col-4"><div class="form-check"><input class="form-check-input check-mes" type="checkbox" value="03" id="m03"><label class="form-check-label small" for="m03">Mar</label></div></div>
+                <div class="col-4"><div class="form-check"><input class="form-check-input check-mes" type="checkbox" value="04" id="m04"><label class="form-check-label small" for="m04">Abr</label></div></div>
+                <div class="col-4"><div class="form-check"><input class="form-check-input check-mes" type="checkbox" value="05" id="m05"><label class="form-check-label small" for="m05">Mai</label></div></div>
+                <div class="col-4"><div class="form-check"><input class="form-check-input check-mes" type="checkbox" value="06" id="m06"><label class="form-check-label small" for="m06">Jun</label></div></div>
+                <div class="col-4"><div class="form-check"><input class="form-check-input check-mes" type="checkbox" value="07" id="m07"><label class="form-check-label small" for="m07">Jul</label></div></div>
+                <div class="col-4"><div class="form-check"><input class="form-check-input check-mes" type="checkbox" value="08" id="m08"><label class="form-check-label small" for="m08">Ago</label></div></div>
+                <div class="col-4"><div class="form-check"><input class="form-check-input check-mes" type="checkbox" value="09" id="m09"><label class="form-check-label small" for="m09">Set</label></div></div>
+                <div class="col-4"><div class="form-check"><input class="form-check-input check-mes" type="checkbox" value="10" id="m10"><label class="form-check-label small" for="m10">Out</label></div></div>
+                <div class="col-4"><div class="form-check"><input class="form-check-input check-mes" type="checkbox" value="11" id="m11"><label class="form-check-label small" for="m11">Nov</label></div></div>
+                <div class="col-4"><div class="form-check"><input class="form-check-input check-mes" type="checkbox" value="12" id="m12"><label class="form-check-label small" for="m12">Dez</label></div></div>
+              </div>
+            </div>
+
           </div>
-          <div class="modal-footer py-2 bg-light d-flex justify-content-between">
+          <div class="modal-footer py-2 bg-black border-top border-secondary d-flex justify-content-between">
             <button type="button" class="btn btn-sm btn-outline-danger d-none" id="btn-modal-excluir" onclick="excluirLancamentoModal()">
               <i class="fa-solid fa-trash me-1"></i> Excluir
             </button>
-            <div>
+            <div class="ms-auto">
               <button type="button" class="btn btn-sm btn-secondary me-1" data-bs-dismiss="modal">Cancelar</button>
               <button type="submit" class="btn btn-sm btn-primary fw-bold">Salvar</button>
             </div>
