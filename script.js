@@ -119,9 +119,7 @@ function togglePainelReplicar() {
   }
 }
 
-// ----------------------------------------------------
 // 1. VISÃO ANUAL
-// ----------------------------------------------------
 function renderizarVisaoAnual() {
   const tbody = document.getElementById('tabela-anual-corpo');
   if (!tbody) return;
@@ -183,9 +181,7 @@ function renderizarVisaoAnual() {
   });
 }
 
-// ----------------------------------------------------
 // 2. DETALHAMENTO MENSAL (APENAS VALOR NO BADGE)
-// ----------------------------------------------------
 function renderizarTabelaMensal() {
   const tbody = document.getElementById('tabela-mensal-corpo');
   const hoje = new Date();
@@ -246,9 +242,8 @@ function renderizarTabelaMensal() {
         const valFmt = item.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
         const badgeClass = isEntrada ? 'bg-success text-white' : 'bg-danger text-white';
 
-        // O BADGE EXIBE APENAS O VALOR. A DESCRIÇÃO FICA NO ATRIBUTO title E NO MODAL
         HTMLItens += `
-          <span class="badge ${badgeClass} item-badge" onclick="editarLancamento(${item.id})" title="${item.descricao} - Clique para Editar / Replicar">
+          <span class="badge ${badgeClass} item-badge" onclick="editarLancamento(${item.id})" title="${item.descricao}">
             ${valFmt}
           </span>
         `;
@@ -283,9 +278,7 @@ function verDetalheMes(numMes) {
   alternarTela('mensal');
 }
 
-// ----------------------------------------------------
 // 3. MODAL DE CADASTRO, EDIÇÃO E REPLICAÇÃO
-// ----------------------------------------------------
 function abrirModalForm(dataPadrao = null) {
   document.getElementById('edit-id').value = '';
   document.getElementById('btn-modal-excluir').classList.add('d-none');
@@ -463,9 +456,7 @@ function alternarTela(tela) {
   }
 }
 
-// ----------------------------------------------------
 // 4. DASHBOARD E GRÁFICO
-// ----------------------------------------------------
 function atualizarDashboardAnual() {
   const lancamentosDoAno = todosLancamentos.filter(l => l.data.startsWith(anoAtual));
 
