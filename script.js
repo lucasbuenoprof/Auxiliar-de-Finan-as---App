@@ -177,9 +177,7 @@ function renderizarVisaoAnual() {
   document.getElementById('resumo-ano-saldo').textContent = `Saldo Geral: ${saldoContinuoAcumulado.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`;
 }
 
-// ----------------------------------------------------
-// 2. DETALHAMENTO MENSAL (TETO DIÁRIO FIXO)
-// ----------------------------------------------------
+// 2. DETALHAMENTO MENSAL (TETO DIÁRIO IDEAL ZERADO SE SALDO ACUMULADO FOR NEGATIVO)
 function renderizarTabelaMensal() {
   const tbody = document.getElementById('tabela-mensal-corpo');
   const hoje = new Date();
@@ -194,23 +192,26 @@ function renderizarTabelaMensal() {
   const [ano, mes] = chaveMes.split('-').map(Number);
   const totalDiasNoMes = new Date(ano, mes, 0).getDate();
 
+  // Saldo continuado acumulado até o início deste mês
   let saldoAcumuladoGeral = todosLancamentos
     .filter(l => l.data < `${chaveMes}-01`)
     .reduce((acc, item) => item.tipo === 'entrada' ? acc + item.valor : acc - item.valor, 0);
 
+  // Total de Entradas cadastradas no mês atual + Saldo acumulado anterior
   const totalEntradasMes = todosLancamentos
     .filter(l => l.data.substring(0, 7) === chaveMes && l.tipo === 'entrada')
     .reduce((acc, item) => acc + item.valor, 0);
 
   const saldoDisponivelTotal = saldoAcumuladoGeral + totalEntradasMes;
 
+  // Descobre o primeiro dia em que há entrada no mês
   const primeiroDiaComEntrada = todosLancamentos
     .filter(l => l.data.substring(0, 7) === chaveMes && l.tipo === 'entrada')
     .map(l => parseInt(l.data.split('-')[2]))
     .sort((a, b) => a - b)[0] || 1;
 
+  // Quantidade de dias restantes a partir da entrada para dividir o valor positivo final
   const diasParaDividir = totalDiasNoMes - primeiroDiaComEntrada + 1;
-
   const tetoDiarioFixo = (saldoDisponivelTotal > 0 && diasParaDividir > 0) 
     ? (saldoDisponivelTotal / diasParaDividir) 
     : 0;
@@ -248,15 +249,12 @@ function renderizarTabelaMensal() {
 
     let htmlTetoDiario = '';
 
-    if (saldoAcumuladoGeral <= 0 && dia < primeiroDiaComEntrada) {
+    // Regra: Se o saldo acumulado no dia for menor ou igual a 0, exibe '-'
+    if (saldoAcumuladoGeral <= 0) {
       htmlTetoDiario = `<span class="text-muted small">-</span>`;
     } else {
-      if (tetoDiarioFixo >= 0) {
-        htmlTetoDiario = `<span class="text-success fw-bold">${tetoDiarioFixo.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}/dia</span>`;
-      } else {
-        const economizarDiaria = Math.abs(tetoDiarioFixo);
-        htmlTetoDiario = `<span class="text-danger fw-bold">-${economizarDiaria.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}/dia</span>`;
-      }
+      // Exibe o teto diário positivo assim que o saldo acumulado fica positivo
+      htmlTetoDiario = `<span class="text-success fw-bold">${tetoDiarioFixo.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}/dia</span>`;
     }
 
     const tr = document.createElement('tr');
@@ -273,12 +271,6 @@ function renderizarTabelaMensal() {
     tbody.appendChild(tr);
   }
 }
-
-function verDetalheMes(numMes) {
-  document.getElementById('select-mes-detalhe').value = numMes;
-  alternarTela('mensal');
-}
-
 // ----------------------------------------------------
 // 3. MODAL DE CADASTRO, EDIÇÃO E EXCLUSÃO
 // ----------------------------------------------------
