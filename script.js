@@ -55,10 +55,9 @@ function carregarDados() {
   atualizarDashboardAnual();
 }
 
-// Ação acionada ao clicar no botão "Atualizar" na Navbar
 function carregarDadosComAlerta() {
   carregarDados();
-  exibirAlerta('Dados recalculados e atualizados!', 'success');
+  exibirAlerta('Dados recalculados com sucesso!', 'success');
 }
 
 function exibirAlerta(mensagem, tipo = 'success') {
@@ -167,7 +166,7 @@ function renderizarVisaoAnual() {
 
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td class="fw-bold text-light">${m.nome}</td>
+      <td class="fw-bold text-dark">${m.nome}</td>
       <td class="text-success fw-bold">${eMes > 0 ? eMes.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : '-'}</td>
       <td class="text-danger fw-bold">${sMes > 0 ? sMes.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : '-'}</td>
       <td class="${saldoContinuoAcumulado >= 0 ? 'text-primary' : 'text-danger'} fw-bold">
@@ -245,7 +244,7 @@ function renderizarTabelaMensal() {
         else sDia += item.valor;
 
         const valFmt = item.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-        const badgeClass = isEntrada ? 'bg-success' : 'bg-danger';
+        const badgeClass = isEntrada ? 'bg-success text-white' : 'bg-danger text-white';
 
         HTMLItens += `
           <span class="badge ${badgeClass} item-badge" onclick="editarLancamento(${item.id})" title="Clique para Editar / Replicar">
@@ -267,7 +266,7 @@ function renderizarTabelaMensal() {
 
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td class="fw-bold text-light">${dia}</td>
+      <td class="fw-bold text-dark bg-light">${dia}</td>
       <td class="text-start">${HTMLItens}</td>
       <td class="text-success fw-bold">${eDia > 0 ? eDia.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : '-'}</td>
       <td class="text-danger fw-bold">${sDia > 0 ? sDia.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : '-'}</td>
@@ -548,10 +547,10 @@ function renderizarStatusSaudeAnual(entradas, saidas, saldoFinal) {
 
   if (!card) return;
 
-  card.classList.remove('saude-bg-verde', 'saude-bg-amarelo', 'saude-bg-vermelho', 'bg-secondary');
+  card.classList.remove('status-verde', 'status-amarelo', 'status-vermelho', 'bg-secondary');
 
   if (entradas === 0 && saidas === 0) {
-    card.classList.add('bg-secondary');
+    card.classList.add('bg-secondary', 'text-white');
     titulo.textContent = 'Sem Dados';
     desc.textContent = 'Cadastre suas movimentações.';
     return;
@@ -560,15 +559,15 @@ function renderizarStatusSaudeAnual(entradas, saidas, saldoFinal) {
   const comp = entradas > 0 ? (saidas / entradas) * 100 : 100;
 
   if (saldoFinal >= 0 && comp <= 70) {
-    card.classList.add('saude-bg-verde');
+    card.classList.add('status-verde');
     titulo.textContent = 'VERDE (Excelente)';
     desc.textContent = `Comprometimento da renda: ${comp.toFixed(1)}%.`;
   } else if (saldoFinal >= 0 && comp <= 100) {
-    card.classList.add('saude-bg-amarelo');
+    card.classList.add('status-amarelo');
     titulo.textContent = 'AMARELO (Atenção)';
     desc.textContent = `Gastos ocupam ${comp.toFixed(1)}% das entradas.`;
   } else {
-    card.classList.add('saude-bg-vermelho');
+    card.classList.add('status-vermelho');
     titulo.textContent = 'VERMELHO (Crítico)';
     desc.textContent = 'Saídas superaram a receita!';
   }
@@ -612,14 +611,14 @@ function renderizarReservaAnual(entradas, saidas) {
 
   if (saldoAno > 0) {
     html += `
-      <li class="list-group-item bg-transparent text-light px-0 py-1">
+      <li class="list-group-item bg-transparent text-dark px-0 py-1">
         <strong class="text-success"><i class="fa-solid fa-piggy-bank me-1"></i> Reserva:</strong> 
         Saldo acumulado de ${saldoAno.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}. 
         Meta ideal de aporte: <strong>${metaReservaAno.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} (20%)</strong>.
       </li>`;
   } else {
     html += `
-      <li class="list-group-item bg-transparent text-light px-0 py-1">
+      <li class="list-group-item bg-transparent text-dark px-0 py-1">
         <strong class="text-danger"><i class="fa-solid fa-triangle-exclamation me-1"></i> Alerta:</strong> 
         O acumulado está negativo. Reduza gastos nos meses seguintes.
       </li>`;

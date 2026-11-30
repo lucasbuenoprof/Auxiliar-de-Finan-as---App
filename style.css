@@ -7,10 +7,11 @@ body {
   flex-direction: column;
   min-height: 100vh;
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-  background-color: #212529;
+  background-color: #f8f9fa;
+  color: #212529;
 }
 
-.container-fluid.px-2 {
+main.container-fluid {
   flex: 1;
 }
 
@@ -18,31 +19,38 @@ footer {
   margin-top: auto;
 }
 
-/* Botões da Navbar */
+/* Botões da Navbar (Pills Claras) */
 .btn-nav-pill {
-  color: #ffffff;
-  background-color: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: #495057;
+  background-color: #f8f9fa;
+  border: 1px solid #ced4da;
   border-radius: 6px;
   font-size: 0.8rem;
-  font-weight: 500;
-  padding: 3px 10px;
+  font-weight: 600;
+  padding: 4px 10px;
   transition: all 0.2s ease;
 }
 
 .btn-nav-pill:hover,
 .btn-nav-pill.active {
-  color: #212529;
-  background-color: #ffffff;
-  border-color: #ffffff;
-  font-weight: 700;
+  color: #ffffff !important;
+  background-color: #0d6efd !important;
+  border-color: #0d6efd !important;
 }
 
-/* Otimização da Tabela para Celular e Visualização Dark */
+/* Cabeçalho Escuro da Tabela */
+.table-header-dark th {
+  background-color: #212529 !important;
+  color: #ffffff !important;
+  font-weight: 600;
+  border: none;
+}
+
+/* Otimização da Tabela para Celulares */
 .tabela-compacta th, 
 .tabela-compacta td {
-  padding: 7px 4px !important;
-  font-size: 0.8rem;
+  padding: 8px 4px !important;
+  font-size: 0.82rem;
   white-space: nowrap;
 }
 
@@ -53,63 +61,56 @@ footer {
   margin: 1px;
   cursor: pointer;
   transition: transform 0.1s ease;
-  font-size: 0.72rem;
-  padding: 2px 5px;
+  font-size: 0.75rem;
+  padding: 3px 6px;
 }
 
 .item-badge:hover {
   transform: scale(1.05);
 }
 
-/* Badges de Status Anual */
+/* Badges de Status (Tema Claro Pastel) */
 .status-badge {
   font-weight: 600;
-  padding: 2px 6px;
+  padding: 3px 6px;
   border-radius: 4px;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 .status-verde {
-  background-color: rgba(25, 135, 84, 0.2);
-  color: #2eca8a;
-  border: 1px solid #198754;
+  background-color: #d1e7dd;
+  color: #0f5132;
+  border: 1px solid #a3cfbb;
 }
 
 .status-amarelo {
-  background-color: rgba(255, 193, 7, 0.2);
-  color: #ffda6a;
-  border: 1px solid #ffc107;
+  background-color: #fff3cd;
+  color: #664d03;
+  border: 1px solid #ffe69c;
 }
 
 .status-vermelho {
-  background-color: rgba(220, 53, 69, 0.2);
-  color: #ea868f;
-  border: 1px solid #dc3545;
+  background-color: #f8d7da;
+  color: #842029;
+  border: 1px solid #f5c2c7;
 }
 
-/* Bordas Laterais de Saúde Financeira */
-.saude-bg-verde {
-  border-left: 4px solid #198754 !important;
+/* Ajustes de Rolagem do Modal no Celular */
+.modal-dialog-scrollable .modal-body {
+  max-height: 70vh;
+  overflow-y: auto;
 }
 
-.saude-bg-amarelo {
-  border-left: 4px solid #ffc107 !important;
-}
-
-.saude-bg-vermelho {
-  border-left: 4px solid #dc3545 !important;
-}
-
-/* Responsividade Mobile */
+/* Responsividade Mobile Extra */
 @media (max-width: 576px) {
   .tabela-compacta th, 
   .tabela-compacta td {
-    font-size: 0.72rem;
-    padding: 4px 2px !important;
+    font-size: 0.75rem;
+    padding: 5px 2px !important;
   }
 
   .btn-sm {
-    padding: 2px 6px;
-    font-size: 0.72rem;
+    padding: 3px 7px;
+    font-size: 0.75rem;
   }
 }
