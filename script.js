@@ -44,7 +44,92 @@ document.addEventListener('DOMContentLoaded', () => {
 
   atualizarCategoriasModal();
   alternarTela('mensal');
+  configurarGestoSwipe();
 });
+
+// NAVEGAÇÃO AUTOMÁTICA DE MESES E ANOS (DEZEMBRO <-> JANEIRO)
+function mudarMesRelativo(delta) {
+  const elMesSel = document.getElementById('select-mes-detalhe');
+  const elAnoSel = document.getElementById('select-ano');
+  if (!elMesSel || !elAnoSel) return;
+
+  let meAtual = parseInt(elMesSel.value);
+  let anoInt = parseInt(elAnoSel.value);
+
+  meAtual += delta;
+
+  // Se passar de Dezembro (12), vai para Janeiro (01) do ano seguinte
+  if (meAtual > 12) {
+    meAtual = 1;
+    anoInt += 1;
+  } 
+  // Se voltar de Janeiro (01), vai para Dezembro (12) do ano anterior
+  else if (meAtual < 1) {
+    meAtual = 12;
+    anoInt -= 1;
+  }
+
+  anoAtual = anoInt.toString();
+  
+  // Garantir que a opção do ano exista no select
+  if (!Array.from(elAnoSel.options).some(opt => opt.value === anoAtual)) {
+    const newOpt = document.createElement('option');
+    newOpt.value = anoAtual;
+    newOpt.textContent = anoAtual;
+    elAnoSel.appendChild(newOpt);
+  }
+
+  elAnoSel.value = anoAtual;
+  elMesSel.value = meAtual.toString().padStart(2, '0');
+
+  carregarDados();
+}
+
+// DETECÇÃO DE SWIPE LATERAL NO CELULAR
+function configurarGestoSwipe() {
+  const container = document.getElementById('container-tabela-mensal');
+  if (!container) return;
+
+  let touchStartX = 0;
+  let touchEndX = 0;
+
+  container.addEventListener('touchstart', (e) => {
+    touchStartX = e.changedTouches[0].screenX;
+  }, { passive: true });
+
+  container.addEventListener('touchend', (e) => {
+    touchEndX = e.changedTouches[0].screenX;
+    const diff = touchEndX - touchStartX;
+
+    if (Math.abs(diff) > 60) {
+      if (diff < 0) {
+        mudarMesRelativo(1); // Deslizar p/ esquerda -> Próximo mês
+      } else {
+        mudarMesRelativo(-1); // Deslizar p/ direita -> Mês anterior
+      }
+    }
+  }, { passive: true });
+}
+
+// BOTÃO PARA REINICIAR/ZERAR MÊS SELECIONADO
+function reiniciarMesAtual() {
+  const elMesSel = document.getElementById('select-mes-detalhe');
+  if (!elMesSel) return;
+
+  const mesSel = elMesSel.value;
+  const nomeMesObj = mesesNomes.find(m => m.num === mesSel);
+  const nomeMes = nomeMesObj ? nomeMesObj.nome : mesSel;
+  const chaveMesAno = `${anoAtual}-${mesSel}`;
+
+  const confirmacao = confirm(`Tem certeza que deseja apagar TODOS os lançamentos de ${nomeMes}/${anoAtual} ?`);
+
+  if (confirmacao) {
+    todosLancamentos = todosLancamentos.filter(l => !l.data.startsWith(chaveMesAno));
+    salvarLocalStorage();
+    carregarDados();
+    exibirAlerta(`Todos os lançamentos de ${nomeMes}/${anoAtual} foram apagados!`, 'danger');
+  }
+}
 
 function carregarDados() {
   const elAno = document.getElementById('select-ano');
@@ -119,7 +204,9 @@ function togglePainelReplicar() {
   }
 }
 
+// ----------------------------------------------------
 // 1. VISÃO ANUAL
+// ----------------------------------------------------
 function renderizarVisaoAnual() {
   const tbody = document.getElementById('tabela-anual-corpo');
   if (!tbody) return;
@@ -181,10 +268,14 @@ function renderizarVisaoAnual() {
   });
 }
 
-// 2. DETALHAMENTO MENSAL (APENAS VALOR NO BADGE)
+// ----------------------------------------------------
+// 2. DETALHAMENTO MENSAL (TETO DIÁRIO RETRÓGRADO = '-')
+// ----------------------------------------------------
 function renderizarTabelaMensal() {
   const tbody = document.getElementById('tabela-mensal-corpo');
   const hoje = new Date();
+  const dataHojeStr = `${hoje.getFullYear()}-${(hoje.getMonth() + 1).toString().padStart(2, '0')}-${hoje.getDate().toString().padStart(2, '0')}`;
+  
   const mesAtualPadrao = (hoje.getMonth() + 1).toString().padStart(2, '0');
   const mesSel = document.getElementById('select-mes-detalhe')?.value || mesAtualPadrao;
   
@@ -242,6 +333,7 @@ function renderizarTabelaMensal() {
         const valFmt = item.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
         const badgeClass = isEntrada ? 'bg-success text-white' : 'bg-danger text-white';
 
+        // BADGE APENAS COM VALOR FORMATADO
         HTMLItens += `
           <span class="badge ${badgeClass} item-badge" onclick="editarLancamento(${item.id})" title="${item.descricao}">
             ${valFmt}
@@ -254,7 +346,9 @@ function renderizarTabelaMensal() {
 
     let htmlTetoDiario = '';
 
-    if (saldoAcumuladoGeral <= 0) {
+    // REGRA DO TETO DIÁRIO:
+    // Se o saldo for menor/igual a zero OU se o dia for ANTERIOR à data de hoje, o teto exibe apenas '-'
+    if (saldoAcumuladoGeral <= 0 || dataStr < dataHojeStr) {
       htmlTetoDiario = `<span class="text-muted small">-</span>`;
     } else {
       htmlTetoDiario = `<span class="text-success fw-bold">${tetoDiarioFixo.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}/dia</span>`;
@@ -278,7 +372,9 @@ function verDetalheMes(numMes) {
   alternarTela('mensal');
 }
 
+// ----------------------------------------------------
 // 3. MODAL DE CADASTRO, EDIÇÃO E REPLICAÇÃO
+// ----------------------------------------------------
 function abrirModalForm(dataPadrao = null) {
   document.getElementById('edit-id').value = '';
   document.getElementById('btn-modal-excluir').classList.add('d-none');
@@ -456,7 +552,9 @@ function alternarTela(tela) {
   }
 }
 
+// ----------------------------------------------------
 // 4. DASHBOARD E GRÁFICO
+// ----------------------------------------------------
 function atualizarDashboardAnual() {
   const lancamentosDoAno = todosLancamentos.filter(l => l.data.startsWith(anoAtual));
 

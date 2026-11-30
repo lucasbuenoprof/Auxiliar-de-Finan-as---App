@@ -60,14 +60,17 @@
 
   <main class="container-fluid px-2 py-3">
 
-    <!-- TELA: MENSAL (COMPACTA - EXATAMENTE 4 COLUNAS) -->
+    <!-- TELA: MENSAL (ROLAGEM AUTOMÁTICA DE MESES/ANOS, ZERAR MÊS E 4 COLUNAS) -->
     <div id="tela-mensal">
       <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
-        <div class="d-flex align-items-center gap-2">
-          <label for="select-mes-detalhe" class="fw-bold text-secondary mb-0">
-            <i class="fa-solid fa-calendar-day me-1"></i>Diário:
-          </label>
-          <select id="select-mes-detalhe" class="form-select form-select-sm bg-white border-secondary w-auto fw-bold" onchange="renderizarTabelaMensal()">
+        
+        <!-- NAVEGADOR AUTOMÁTICO DE MESES E ANOS -->
+        <div class="d-flex align-items-center gap-1 bg-white p-1 rounded border shadow-sm">
+          <button class="btn btn-sm btn-light border-0 text-secondary fw-bold" onclick="mudarMesRelativo(-1)" title="Mês Anterior">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          
+          <select id="select-mes-detalhe" class="form-select form-select-sm bg-white border-0 fw-bold text-center text-primary shadow-none" onchange="renderizarTabelaMensal()" style="width: 125px; cursor: pointer;">
             <option value="01">Janeiro</option>
             <option value="02">Fevereiro</option>
             <option value="03">Março</option>
@@ -81,13 +84,25 @@
             <option value="11">Novembro</option>
             <option value="12">Dezembro</option>
           </select>
+
+          <button class="btn btn-sm btn-light border-0 text-secondary fw-bold" onclick="mudarMesRelativo(1)" title="Próximo Mês">
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
         </div>
-        <button class="btn btn-sm btn-primary fw-bold px-3" onclick="abrirModalForm()">
-          <i class="fa-solid fa-plus me-1"></i> Novo Lançamento
-        </button>
+
+        <div class="d-flex align-items-center gap-2 ms-auto">
+          <!-- BOTÃO PARA REINICIAR MÊS -->
+          <button class="btn btn-sm btn-outline-danger fw-bold" onclick="reiniciarMesAtual()" title="Apagar todos os lançamentos deste mês">
+            <i class="fa-solid fa-trash-arrow-up me-1"></i> Limpar Mês
+          </button>
+
+          <button class="btn btn-sm btn-primary fw-bold px-3" onclick="abrirModalForm()">
+            <i class="fa-solid fa-plus me-1"></i> Novo Lançamento
+          </button>
+        </div>
       </div>
 
-      <div class="card shadow-sm border">
+      <div class="card shadow-sm border" id="container-tabela-mensal">
         <div class="table-responsive">
           <table class="table table-hover align-middle text-center mb-0 tabela-compacta">
             <thead class="table-header-dark">
