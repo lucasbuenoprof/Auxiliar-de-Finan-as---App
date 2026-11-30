@@ -21,7 +21,7 @@
         <i class="fa-solid fa-wallet me-2"></i>Auxiliar de Finanças
       </a>
 
-      <!-- MENU NAVEGAÇÃO (ALWAYS VISÍVEL / EXPANDIDO NO MOBILE) -->
+      <!-- MENU NAVEGAÇÃO -->
       <ul class="nav nav-pills gap-1 my-0 flex-row">
         <li class="nav-item">
           <button class="btn btn-nav-pill me-1" id="btn-nav-anual" onclick="alternarTela('anual')">
@@ -40,7 +40,7 @@
         </li>
       </ul>
 
-      <!-- SELETOR DE ANO E BOTÃO ATUALIZAR -->
+      <!-- CONTROLES DA NAVBAR -->
       <div class="d-flex align-items-center gap-2">
         <label for="select-ano" class="text-secondary small fw-bold me-1 mb-0">Ano:</label>
         <select id="select-ano" class="form-select form-select-sm border-secondary w-auto" onchange="carregarDados()">
@@ -60,7 +60,7 @@
 
   <main class="container-fluid px-2 py-3">
 
-    <!-- TELA: MENSAL (TEMA CLARO) -->
+    <!-- TELA: MENSAL (COMPACTA SEM COLUNAS ENTRADA/SAÍDA) -->
     <div id="tela-mensal">
       <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
         <div class="d-flex align-items-center gap-2">
@@ -92,12 +92,10 @@
           <table class="table table-hover align-middle text-center mb-0 tabela-compacta">
             <thead class="table-header-dark">
               <tr>
-                <th style="width: 60px;">Dia</th>
-                <th style="width: 38%;" class="text-start">Lançamentos</th>
-                <th style="width: 130px;">Entradas</th>
-                <th style="width: 130px;">Saídas</th>
-                <th style="width: 140px;">Saldo Acumulado</th>
-                <th style="width: 150px;">Teto Diário Ideal</th>
+                <th style="width: 50px;">Dia</th>
+                <th class="text-start">Lançamentos</th>
+                <th style="width: 130px;">Saldo Acumulado</th>
+                <th style="width: 140px;">Teto Diário Ideal</th>
               </tr>
             </thead>
             <tbody id="tabela-mensal-corpo">
@@ -169,7 +167,7 @@
     <small class="fw-light opacity-75">LB_devSolutions ℠ - 2026</small>
   </footer>
 
-  <!-- MODAL DE LANÇAMENTOS (ROLÁVEL NO CELULAR) -->
+  <!-- MODAL DE LANÇAMENTOS -->
   <div class="modal fade" id="modalLancamento" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content border-0 shadow">
@@ -222,7 +220,7 @@
               </div>
             </div>
 
-            <!-- OPÇÃO DE REPLICAÇÃO VISÍVEL -->
+            <!-- OPÇÃO DE REPLICAÇÃO -->
             <div class="form-check form-switch mt-3 mb-2">
               <input class="form-check-input" type="checkbox" id="check-replicar" onchange="togglePainelReplicar()">
               <label class="form-check-label small fw-bold text-primary" for="check-replicar">

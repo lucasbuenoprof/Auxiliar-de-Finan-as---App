@@ -184,7 +184,7 @@ function renderizarVisaoAnual() {
 }
 
 // ----------------------------------------------------
-// 2. DETALHAMENTO MENSAL
+// 2. DETALHAMENTO MENSAL (COMPACTO SEM COLUNAS DE SOMA)
 // ----------------------------------------------------
 function renderizarTabelaMensal() {
   const tbody = document.getElementById('tabela-mensal-corpo');
@@ -268,8 +268,6 @@ function renderizarTabelaMensal() {
     tr.innerHTML = `
       <td class="fw-bold text-dark bg-light">${dia}</td>
       <td class="text-start">${HTMLItens}</td>
-      <td class="text-success fw-bold">${eDia > 0 ? eDia.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : '-'}</td>
-      <td class="text-danger fw-bold">${sDia > 0 ? sDia.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : '-'}</td>
       <td class="${saldoAcumuladoGeral >= 0 ? 'text-primary' : 'text-danger'} fw-bold">
         ${saldoAcumuladoGeral.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
       </td>
