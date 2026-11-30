@@ -47,7 +47,9 @@ document.addEventListener('DOMContentLoaded', () => {
   configurarGestoSwipe();
 });
 
+// ----------------------------------------------------
 // NAVEGAÇÃO AUTOMÁTICA DE MESES E ANOS (DEZEMBRO <-> JANEIRO)
+// ----------------------------------------------------
 function mudarMesRelativo(delta) {
   const elMesSel = document.getElementById('select-mes-detalhe');
   const elAnoSel = document.getElementById('select-ano');
@@ -58,20 +60,16 @@ function mudarMesRelativo(delta) {
 
   meAtual += delta;
 
-  // Se passar de Dezembro (12), vai para Janeiro (01) do ano seguinte
   if (meAtual > 12) {
     meAtual = 1;
     anoInt += 1;
-  } 
-  // Se voltar de Janeiro (01), vai para Dezembro (12) do ano anterior
-  else if (meAtual < 1) {
+  } else if (meAtual < 1) {
     meAtual = 12;
     anoInt -= 1;
   }
 
   anoAtual = anoInt.toString();
   
-  // Garantir que a opção do ano exista no select
   if (!Array.from(elAnoSel.options).some(opt => opt.value === anoAtual)) {
     const newOpt = document.createElement('option');
     newOpt.value = anoAtual;
@@ -85,7 +83,9 @@ function mudarMesRelativo(delta) {
   carregarDados();
 }
 
-// DETECÇÃO DE SWIPE LATERAL NO CELULAR
+// ----------------------------------------------------
+// GESTO SWIPE NO CELULAR
+// ----------------------------------------------------
 function configurarGestoSwipe() {
   const container = document.getElementById('container-tabela-mensal');
   if (!container) return;
@@ -103,15 +103,17 @@ function configurarGestoSwipe() {
 
     if (Math.abs(diff) > 60) {
       if (diff < 0) {
-        mudarMesRelativo(1); // Deslizar p/ esquerda -> Próximo mês
+        mudarMesRelativo(1);
       } else {
-        mudarMesRelativo(-1); // Deslizar p/ direita -> Mês anterior
+        mudarMesRelativo(-1);
       }
     }
   }, { passive: true });
 }
 
-// BOTÃO PARA REINICIAR/ZERAR MÊS SELECIONADO
+// ----------------------------------------------------
+// BOTÃO PARA LIMPAR MÊS ATUAL
+// ----------------------------------------------------
 function reiniciarMesAtual() {
   const elMesSel = document.getElementById('select-mes-detalhe');
   if (!elMesSel) return;
@@ -269,7 +271,7 @@ function renderizarVisaoAnual() {
 }
 
 // ----------------------------------------------------
-// 2. DETALHAMENTO MENSAL (TETO DIÁRIO RETRÓGRADO = '-')
+// 2. DETALHAMENTO MENSAL (CÁLCULO DINÂMICO DO TETO DIÁRIO)
 // ----------------------------------------------------
 function renderizarTabelaMensal() {
   const tbody = document.getElementById('tabela-mensal-corpo');
@@ -301,15 +303,13 @@ function renderizarTabelaMensal() {
 
   const saldoDisponivelTotal = saldoAcumuladoGeral + totalEntradasMes - totalSaidasMes;
 
-  const primeiroDiaComEntrada = todosLancamentos
-    .filter(l => l.data.substring(0, 7) === chaveMes && l.tipo === 'entrada')
-    .map(l => parseInt(l.data.split('-')[2]))
-    .sort((a, b) => a - b)[0] || 1;
+  // CÁLCULO DOS DIAS RESTANTES A PARTIR DE HOJE
+  const diaAtualHoje = (chaveMes === dataHojeStr.substring(0, 7)) ? hoje.getDate() : 1;
+  const diasRestantesNoMes = Math.max(1, totalDiasNoMes - diaAtualHoje + 1);
 
-  const diasParaDividir = totalDiasNoMes - primeiroDiaComEntrada + 1;
-
-  const tetoDiarioFixo = (saldoDisponivelTotal > 0 && diasParaDividir > 0) 
-    ? (saldoDisponivelTotal / diasParaDividir) 
+  // O TETO DIÁRIO É O SALDO RESTANTE DIVIDIDO APENAS PELOS DIAS QUE FALTAM
+  const tetoDiarioFixo = (saldoDisponivelTotal > 0 && diasRestantesNoMes > 0) 
+    ? (saldoDisponivelTotal / diasRestantesNoMes) 
     : 0;
 
   for (let dia = 1; dia <= totalDiasNoMes; dia++) {
@@ -333,7 +333,6 @@ function renderizarTabelaMensal() {
         const valFmt = item.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
         const badgeClass = isEntrada ? 'bg-success text-white' : 'bg-danger text-white';
 
-        // BADGE APENAS COM VALOR FORMATADO
         HTMLItens += `
           <span class="badge ${badgeClass} item-badge" onclick="editarLancamento(${item.id})" title="${item.descricao}">
             ${valFmt}
@@ -346,8 +345,7 @@ function renderizarTabelaMensal() {
 
     let htmlTetoDiario = '';
 
-    // REGRA DO TETO DIÁRIO:
-    // Se o saldo for menor/igual a zero OU se o dia for ANTERIOR à data de hoje, o teto exibe apenas '-'
+    // Se o saldo for menor/igual a zero OU se o dia for anterior a hoje, exibe '-'
     if (saldoAcumuladoGeral <= 0 || dataStr < dataHojeStr) {
       htmlTetoDiario = `<span class="text-muted small">-</span>`;
     } else {
