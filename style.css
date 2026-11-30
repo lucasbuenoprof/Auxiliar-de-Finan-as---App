@@ -47,6 +47,10 @@ footer {
 }
 
 /* Otimização da Tabela para Celulares */
+.tabela-compacta {
+  width: 100% !important;
+}
+
 .tabela-compacta th, 
 .tabela-compacta td {
   padding: 8px 4px !important;

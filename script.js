@@ -184,7 +184,7 @@ function renderizarVisaoAnual() {
 }
 
 // ----------------------------------------------------
-// 2. DETALHAMENTO MENSAL (COMPACTO SEM COLUNAS DE SOMA)
+// 2. DETALHAMENTO MENSAL (APENAS VALOR NO BADGE)
 // ----------------------------------------------------
 function renderizarTabelaMensal() {
   const tbody = document.getElementById('tabela-mensal-corpo');
@@ -246,9 +246,10 @@ function renderizarTabelaMensal() {
         const valFmt = item.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
         const badgeClass = isEntrada ? 'bg-success text-white' : 'bg-danger text-white';
 
+        // O BADGE EXIBE APENAS O VALOR. A DESCRIÇÃO FICA NO ATRIBUTO title E NO MODAL
         HTMLItens += `
-          <span class="badge ${badgeClass} item-badge" onclick="editarLancamento(${item.id})" title="Clique para Editar / Replicar">
-            ${item.descricao} (${valFmt})
+          <span class="badge ${badgeClass} item-badge" onclick="editarLancamento(${item.id})" title="${item.descricao} - Clique para Editar / Replicar">
+            ${valFmt}
           </span>
         `;
       });
