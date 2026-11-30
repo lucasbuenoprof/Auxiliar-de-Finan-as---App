@@ -177,7 +177,7 @@ function renderizarVisaoAnual() {
   document.getElementById('resumo-ano-saldo').textContent = `Saldo Geral: ${saldoContinuoAcumulado.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`;
 }
 
-// 2. DETALHAMENTO MENSAL (TETO DIÁRIO IDEAL ZERADO SE SALDO ACUMULADO FOR NEGATIVO)
+// 2. DETALHAMENTO MENSAL (TETO DIÁRIO FIXO A PARTIR DA PRIMEIRA ENTRADA/POSITIVAÇÃO)
 function renderizarTabelaMensal() {
   const tbody = document.getElementById('tabela-mensal-corpo');
   const hoje = new Date();
@@ -197,12 +197,18 @@ function renderizarTabelaMensal() {
     .filter(l => l.data < `${chaveMes}-01`)
     .reduce((acc, item) => item.tipo === 'entrada' ? acc + item.valor : acc - item.valor, 0);
 
-  // Total de Entradas cadastradas no mês atual + Saldo acumulado anterior
+  // Total de Entradas no mês + Saldo anterior
   const totalEntradasMes = todosLancamentos
     .filter(l => l.data.substring(0, 7) === chaveMes && l.tipo === 'entrada')
     .reduce((acc, item) => acc + item.valor, 0);
 
-  const saldoDisponivelTotal = saldoAcumuladoGeral + totalEntradasMes;
+  // Total de Saídas no mês
+  const totalSaidasMes = todosLancamentos
+    .filter(l => l.data.substring(0, 7) === chaveMes && l.tipo === 'saida')
+    .reduce((acc, item) => acc + item.valor, 0);
+
+  // Saldo líquido final do mês para distribuição
+  const saldoDisponivelTotal = saldoAcumuladoGeral + totalEntradasMes - totalSaidasMes;
 
   // Descobre o primeiro dia em que há entrada no mês
   const primeiroDiaComEntrada = todosLancamentos
@@ -210,8 +216,10 @@ function renderizarTabelaMensal() {
     .map(l => parseInt(l.data.split('-')[2]))
     .sort((a, b) => a - b)[0] || 1;
 
-  // Quantidade de dias restantes a partir da entrada para dividir o valor positivo final
+  // Quantidade de dias do primeiro dia de entrada até o fim do mês
   const diasParaDividir = totalDiasNoMes - primeiroDiaComEntrada + 1;
+
+  // Calcula um ÚNICO teto fixo para todo o período a partir da entrada
   const tetoDiarioFixo = (saldoDisponivelTotal > 0 && diasParaDividir > 0) 
     ? (saldoDisponivelTotal / diasParaDividir) 
     : 0;
@@ -249,11 +257,11 @@ function renderizarTabelaMensal() {
 
     let htmlTetoDiario = '';
 
-    // Regra: Se o saldo acumulado no dia for menor ou igual a 0, exibe '-'
+    // Se o saldo acumulado for negativo ou anterior à entrada, exibe '-'
     if (saldoAcumuladoGeral <= 0) {
       htmlTetoDiario = `<span class="text-muted small">-</span>`;
     } else {
-      // Exibe o teto diário positivo assim que o saldo acumulado fica positivo
+      // Exibe o mesmo valor estático para todos os dias positivos
       htmlTetoDiario = `<span class="text-success fw-bold">${tetoDiarioFixo.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}/dia</span>`;
     }
 
